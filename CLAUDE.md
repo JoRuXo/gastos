@@ -5,7 +5,7 @@ Una PWA (Progressive Web App) de control de gastos personales. Un único fichero
 
 - **URL en producción:** https://joruxo.github.io/gastos/
 - **Repositorio GitHub:** https://github.com/JoRuXo/gastos
-- **Ficheros:** `index.html` (todo el código), `manifest.json`, `sw.js` (service worker), `icon-192.png`, `icon-512.png`, `tests/` (pruebas, ver «Pruebas»), `supabase/reglas.sql` (SQL de la tabla `reglas`)
+- **Ficheros:** `index.html` (todo el código), `manifest.json`, `sw.js` (service worker), `icon-192.png`, `icon-512.png`, `tests/` (pruebas, ver «Pruebas»), `supabase/reglas.sql` (SQL de la tabla `reglas`), `.claude/skills/` (skills del proyecto: `entregar-cambio` y `categorizar-movimientos`), `comprobar-sintaxis.js`, `README.md`, y los de Docker (`Dockerfile`, `.dockerignore`: este último excluye `muestras/` para que los extractos reales nunca entren en una imagen)
 
 > **Un solo repositorio para todos.** Desde el 3 de julio de 2026 hay **un único repo/app** (`gastos`) que usan Alberto, Noel, David y Verónica. Cada uno entra con **su propia cuenta** y solo ve sus datos (RLS). Antes había 4 repos separados (gastos-Joruxo, gastos-Noel, gastos-david, gastos-veronica); ahora esos 4 quedan como **redirecciones** a esta URL. Ver sección "Un solo repositorio para todos".
 
@@ -231,7 +231,7 @@ El login tiene *"¿Has olvidado la contraseña?"*: manda un correo con `sb.auth.
 
 ### Pruebas
 - `tests/index.html` — **54 tests** del `Importador` (fechas, importes, conceptos, clasificación, CSV de ING NL / español / inglés / app / Trade Republic, PDF genérico y de Santander, duplicados, traspasos, transferencias a uno mismo, anulaciones y retrocesiones). Lee el bloque `importador` del propio `index.html`.
-- `tests/app.html` — abre la app entera con un **Supabase falso** en memoria (1.500 movimientos, para probar la paginación; `window.__fallarGuardado = true` simula fallos). No toca datos reales.
+- `tests/app.html` — abre la app entera con un **Supabase falso** en memoria (1.500 movimientos, para probar la paginación; `window.__fallarGuardado = true` simula fallos; incluye un usuario «veterano» con un nombre de categoría antiguo guardado, para comprobar que lo sigue viendo). No toca datos reales.
 - Se abren con un servidor local: `python -m http.server 8765` en la carpeta (está en `.claude/launch.json`) y `http://localhost:8765/tests/`. Con doble clic no funcionan.
 
 ## Equipo y hoja de ruta (desde el 1 dic 2026)
@@ -239,7 +239,7 @@ Alberto quiere tratar la app como un producto profesional; la **Play Store es un
 - ✅ **Fase A — Cimientos** (paginación, sesión, importes negativos, fechas no ISO, guardado por tandas).
 - ✅ **Fase B — Importar fácil** (todo lo de «Importar extractos desde la app»). Santander y Trade Republic afinados con muestras reales (caché `v20`); faltan el banco español grande y el holandés.
 - ⏳ **Fase C — Robustez y seguridad:** escapar emojis/colores/ids de categoría al pintarlos (hoy van sin escapar en varias vistas), fijar versión + `integrity` de `supabase-js` (hoy `@2` sin fijar), Content-Security-Policy, exportar también deudas/fijos/presupuestos/categorías, avisar si fallan las cargas de fijos/presupuestos/categorías/perfil, modo sin conexión (hoy sin red la app ni arranca porque `supabase-js` no se cachea), pasar a ingreso pierde la categoría, liquidar deuda pone el importe a 0.
-- ⏳ **Fase D — Bienvenida y pulido:** bienvenida de 3 pasos, nombres de categoría neutros para usuarios nuevos (guardando los de Alberto en `categorias` para que no note nada), accesibilidad (diálogo con Escape y foco, `aria-label`, pestañas, etiquetas), que no parpadee el login.
+- ⏳ **Fase D — Bienvenida y pulido:** bienvenida de 3 pasos, ~~nombres de categoría neutros~~ (✅ hecho el 1 dic 2026, caché `v21`), accesibilidad (diálogo con Escape y foco, `aria-label`, pestañas, etiquetas), que no parpadee el login.
 - 💤 **Fase E — Tienda (futuro):** política de privacidad, borrar cuenta desde la app (obligatorio en Play Store; `gastos`/`deudas` no tienen FK a `auth.users`), iconos maskable en índigo (los actuales son de la paleta verde vieja), `id`/capturas en el manifest, dominio propio (GitHub Pages en subcarpeta no admite `assetlinks.json`), plan de pago de Supabase y SMTP propio, idiomas/moneda, empaquetado TWA. IA en servidor para bancos raros.
 
 ## Reglas de clasificación de movimientos bancarios
@@ -394,4 +394,5 @@ Cuatro funciones nuevas. Ninguna toca el flujo de importar extractos, que sigue 
 - **Afinado con muestras reales** (caché `v20`): Alberto dejó en `muestras/` su extracto de Santander (PDF) y de Trade Republic (CSV). Se leen enteros (130 y 258 movimientos), con conceptos limpios, transferencias a su propio nombre como traspaso y retrocesiones emparejadas con su recibo. 5 tests nuevos con datos inventados del mismo formato.
 - **Recategorización de los `sin_clasificar` de Alberto** (con su visto bueno, por el SQL Editor): 82 de 104 pasaron a su categoría siguiendo su propio historial; después, con sus respuestas: los Bizums a amigos → `ocio` (7); 4 transferencias a su propio nombre eran **traspasos Santander ↔ Trade Republic** y se quitaron de `gastos`; un envío de 250 € era el abono de una deuda que **ya se había restado** de `deudas` en agosto, así que también se quitó (estaba contado dos veces). Quedan 10 comercios desconocidos en `sin_clasificar` hasta que él diga qué son.
 - **Skills del proyecto** en `.claude/skills/`: `entregar-cambio` (lista de comprobación antes de cada subida) y `categorizar-movimientos` (cómo clasificar sus movimientos en Supabase). Alberto pidió usar todas las skills útiles en las siguientes fases y crear las que falten.
+- **Revisión de pendientes:** README al día (decía 17 categorías, no mencionaba importar extractos y prometía que la app abre sin conexión, que aún no es cierto) y `.dockerignore` excluye `muestras/`.
 - **Categorías para todo el mundo** (aprobado por Alberto, caché `v21`): renombrar «Valencia y pareja» → Familia y pareja, «Bici y transporte» → Transporte, «Habitación / Vivienda» → Vivienda, «Peluquería» → Cuidado personal, «Ropa y cuidado» → Ropa y calzado; añadir Compras y tecnología, Regalos y Mascotas; no quitar ninguna. A Alberto se le guardaron sus nombres actuales en `categorias` antes de publicar (sus amigos sí ven los nuevos). El diccionario conoce ya comercios de las nuevas (MediaMarkt, Amazon, Coolblue, Zooplus, Kiwoko, Sephora…).
