@@ -113,7 +113,7 @@ updated_at timestamptz not null default now()
 primary key (user_id, cat_id)
 ```
 
-**`reglas`** — reglas de clasificación al importar (añadida el 1 dic 2026, **ver aviso**):
+**`reglas`** — reglas de clasificación al importar (creada el 1 dic 2026):
 ```sql
 user_id     uuid        not null default auth.uid() references auth.users(id) on delete cascade
 patron      text        not null      -- texto que debe contener el concepto, p. ej. "albert heijn"
@@ -121,7 +121,9 @@ category_id text        not null
 updated_at  timestamptz not null default now()
 primary key (user_id, patron)
 ```
-⚠️ **Pendiente de crear en Supabase**: el conector de Supabase dio «sin permiso» el 1 dic 2026, así que el SQL está en `supabase/reglas.sql` para pegarlo en *SQL Editor*. Mientras no exista, la app funciona igual pero sin el botón «Recordar siempre» ni la hoja de reglas (`reglasDisponibles = false`).
+Su SQL está en `supabase/reglas.sql` (se puede volver a ejecutar sin problema). Si la tabla no existiera, la app seguiría funcionando sin el botón «Recordar siempre» ni la hoja de reglas (`reglasDisponibles = false`).
+
+⚠️ **Acceso a Supabase desde Claude:** el conector de Supabase de Claude está enlazado a **otra cuenta** (solo ve el proyecto «albertorc.verdnatura»), no a la de la app (proyecto `mis-gastos`, cuenta «JoRuXo's»). Para tocar la base de datos de la app se usa el **SQL Editor en el navegador integrado**, con Alberto iniciando sesión; o habría que volver a conectar el conector con la cuenta buena. **No tocar nunca** el proyecto «albertorc.verdnatura».
 
 La tabla `gastos` tiene además:
 - `cuenta text not null default ''` — de qué banco sale el movimiento.
@@ -229,7 +231,7 @@ El login tiene *"¿Has olvidado la contraseña?"*: manda un correo con `sb.auth.
 ## Equipo y hoja de ruta (desde el 1 dic 2026)
 Alberto quiere tratar la app como un producto profesional; la **Play Store es una meta futura**, no actual. Plan completo en el historial (1 dic 2026). Roles que se "ponen" en cada cambio: Producto, UX, Frontend, Datos/backend, QA, Seguridad y privacidad, Accesibilidad, Lanzamiento.
 - ✅ **Fase A — Cimientos** (paginación, sesión, importes negativos, fechas no ISO, guardado por tandas).
-- ✅ **Fase B — Importar fácil** (todo lo de «Importar extractos desde la app»). Falta: perfiles por banco cuando lleguen las muestras, y crear la tabla `reglas`.
+- ✅ **Fase B — Importar fácil** (todo lo de «Importar extractos desde la app»). Falta: perfiles por banco cuando lleguen las muestras.
 - ⏳ **Fase C — Robustez y seguridad:** escapar emojis/colores/ids de categoría al pintarlos (hoy van sin escapar en varias vistas), fijar versión + `integrity` de `supabase-js` (hoy `@2` sin fijar), Content-Security-Policy, exportar también deudas/fijos/presupuestos/categorías, avisar si fallan las cargas de fijos/presupuestos/categorías/perfil, modo sin conexión (hoy sin red la app ni arranca porque `supabase-js` no se cachea), pasar a ingreso pierde la categoría, liquidar deuda pone el importe a 0.
 - ⏳ **Fase D — Bienvenida y pulido:** bienvenida de 3 pasos, nombres de categoría neutros para usuarios nuevos (guardando los de Alberto en `categorias` para que no note nada), accesibilidad (diálogo con Escape y foco, `aria-label`, pestañas, etiquetas), que no parpadee el login.
 - 💤 **Fase E — Tienda (futuro):** política de privacidad, borrar cuenta desde la app (obligatorio en Play Store; `gastos`/`deudas` no tienen FK a `auth.users`), iconos maskable en índigo (los actuales son de la paleta verde vieja), `id`/capturas en el manifest, dominio propio (GitHub Pages en subcarpeta no admite `assetlinks.json`), plan de pago de Supabase y SMTP propio, idiomas/moneda, empaquetado TWA. IA en servidor para bancos raros.
@@ -382,4 +384,4 @@ Cuatro funciones nuevas. Ninguna toca el flujo de importar extractos, que sigue 
 - **Problema que lo motivó:** su novia, para meter meses de gastos, tenía que pasar el PDF del banco por ChatGPT, convertirlo al formato de la app y pegarlo.
 - **Decisiones de Alberto:** lector de PDF **gratis en el dispositivo** (sin IA por ahora); si algún día hay IA, puede ser un modelo actual de Claude; prioridad nº 1 importar fácil; Play Store a futuro; bancos a cubrir: Santander, Trade Republic, un banco español grande y uno holandés (muestras «más adelante»).
 - **Hecho:** botón 📥 Importar extracto (PDF/CSV/texto, varios ficheros a la vez), clasificación automática con aprendizaje del historial y reglas, revisión con filtros, duplicados seguros/posibles, traspasos y anulaciones, instrucciones copiables para la IA de cada uno, carga paginada (límite de 1.000 filas de Supabase), arreglos de `parsePasted` (un importe negativo se convertía en 2026; fechas no ISO pasaban a hoy), CSV exportado protegido contra fórmulas de Excel, pruebas en `tests/`.
-- **Tabla `reglas` pendiente de crear** (el conector de Supabase no tenía permiso): SQL en `supabase/reglas.sql`.
+- **Tabla `reglas` creada** el mismo día desde el SQL Editor (en el navegador integrado, con Alberto con la sesión iniciada), porque el conector de Supabase de Claude está en otra cuenta. Comprobado: RLS activo y sus 4 políticas.
