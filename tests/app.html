@@ -47,7 +47,9 @@ var FAKE = String(function () {
       then: function (ok, ko) {
         var t = tablas[tabla];
         var res;
-        if (!t) res = { error: { message: "no existe la tabla " + tabla } };
+        // sessionStorage "__sinRed" = "1" simula que no hay conexión (lecturas y guardados fallan)
+        if (sessionStorage.getItem("__sinRed") === "1") res = { error: { message: "Failed to fetch" } };
+        else if (!t) res = { error: { message: "no existe la tabla " + tabla } };
         else if (q.op === "upsert") {
           if (window.__fallarGuardado) res = { error: { message: "fallo simulado" } };
           else {
@@ -97,7 +99,7 @@ var FAKE = String(function () {
 });
 
 fetch("../index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
-  html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^"]*"><\/script>/, "<script>(" + FAKE + ")()<\/script>")
+  html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, "<script>(" + FAKE + ")()<\/script>")
              .replace(/navigator\.serviceWorker\.register\([^)]*\)/, "Promise.resolve()")
              .replace("<head>", '<head><base href="' + new URL("../", location.href).href + '">');
   document.getElementById("app").srcdoc = html;

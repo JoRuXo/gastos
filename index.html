@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mis Gastos">
   <meta name="description" content="Control de gastos personales">
+  <!-- Política de seguridad: solo se carga código y se conecta a los sitios que usa la app
+       (Supabase, jsDelivr para supabase-js y pdf.js, Google Fonts). blob: lo usa pdf.js. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://zlsuswrmzyecktkiwymi.supabase.co wss://zlsuswrmzyecktkiwymi.supabase.co https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="manifest" href="manifest.json">
   <script>
     // Se aplica el tema guardado ANTES de pintar nada, para que al abrir la app
@@ -19,7 +22,11 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- Versión fija + huella (integrity): si alguien cambiara el fichero en el CDN, el navegador no lo ejecuta.
+       Para actualizar: nueva versión y su sha384 (el sha256 de comprobación sale en
+       https://data.jsdelivr.com/v1/packages/npm/@supabase/supabase-js@VERSION?structure=flat). -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+          integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>Mis Gastos</title>
   <style>
@@ -473,6 +480,12 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
   opacity: 0; pointer-events: none; transition: .25s; z-index: 80;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.offline-bar {
+  position: sticky; top: 0; z-index: 70; display: none;
+  background: var(--warn-soft, var(--surface-2, var(--line))); color: var(--ink);
+  border-bottom: 1px solid var(--line); padding: 8px 14px; font-size: 12.5px; text-align: center;
+}
+.offline-bar.show { display: block; }
 
 /* ===================================================================
    VERSIÓN ORDENADOR — solo se activa en pantallas anchas (920px o más).
@@ -683,6 +696,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
         <button id="presupBtn" class="foot-link"><span class="ic">🎯</span><span>Presupuestos</span><span class="ch">›</span></button>
         <button id="catsBtn" class="foot-link"><span class="ic">🏷️</span><span>Categorías</span><span class="ch">›</span></button>
         <button id="exportBtn2" class="foot-link"><span class="ic">⬇️</span><span>Exportar copia (CSV)</span><span class="ch">›</span></button>
+        <button id="exportTodoBtn" class="foot-link"><span class="ic">💾</span><span>Copia completa (todo)</span><span class="ch">›</span></button>
         <button id="delMonthBtn" class="foot-link danger"><span class="ic">🗑</span><span>Borrar movimientos del mes</span><span class="ch">›</span></button>
       </div>
     </div>
@@ -696,6 +710,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
   </div>
 
   <div class="toast" id="toast"></div>
+  <div class="offline-bar" id="offlineBar" role="status"></div>
 </div>
 <script id="importador">
 // =====================================================================
@@ -1371,14 +1386,21 @@ var Importador = (function () {
   var CATS = [];           // lista efectiva = las de serie + los cambios del usuario
   var CAT_MAP = {};
 
+  // Lo que viene de la tabla categorias se pinta dentro del HTML: el color solo
+  // puede ser #RRGGBB y el emoji no puede llevar caracteres de HTML.
+  function colorSeguro(c) { return /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : null; }
+  function emojiSeguro(e) { e = String(e || "").replace(/[<>&"'`\\]/g, "").trim(); return e ? e.slice(0, 8) : null; }
+  // Los ids de categoría que crea la app son siempre así; uno distinto se ignora.
+  function idCatSeguro(id) { return /^[a-z0-9_]{1,40}$/.test(id || ""); }
+
   function recalcularCategorias() {
     var lista = CATS_BASE.map(function (c) {
       var p = catsPersonal[c.id] || {};
       return {
         id: c.id,
         label: p.label || c.label,
-        emoji: p.emoji || c.emoji,
-        color: p.color || c.color,
+        emoji: emojiSeguro(p.emoji) || c.emoji,
+        color: colorSeguro(p.color) || c.color,
         type: c.type,
         oculta: !!p.oculta,
         propia: false
@@ -1392,8 +1414,8 @@ var Importador = (function () {
       lista.push({
         id: id,
         label: p.label || id,
-        emoji: p.emoji || "🏷️",
-        color: p.color || "#9AA0A6",
+        emoji: emojiSeguro(p.emoji) || "🏷️",
+        color: colorSeguro(p.color) || "#9AA0A6",
         type: "variable",
         oculta: !!p.oculta,
         propia: true
@@ -1435,6 +1457,7 @@ var Importador = (function () {
   var editingId = null;
   var formCat = "super";
   var formKind = "gasto";
+  var formCatOriginal = null;
   var formCuenta = "";
   var busqueda = "";       // texto del buscador de Movimientos
   var reglas = [];         // reglas de clasificación del usuario: [{ patron, categoryId }]
@@ -1678,13 +1701,30 @@ var Importador = (function () {
         datosCargadosDe = session.user.id;
         hideLogin();
         Promise.all([loadPerfil(), loadData(), loadDebts(), loadFijos(), loadPresupuestos(), loadCategorias(), loadReglas()]).then(function(r) {
+          cargaOk = { perfil: !!r[0], fijos: !!r[3], presupuestos: !!r[4], categorias: !!r[5] };
           render();
+          // Si falla algo secundario, avisar: si no, el usuario vería sus ajustes
+          // "de serie" y podría guardarlos encima de los suyos sin darse cuenta.
+          var faltan = [];
+          if (!cargaOk.perfil) faltan.push("tus ajustes");
+          if (!cargaOk.categorias) faltan.push("tus categorías");
+          if (!cargaOk.fijos) faltan.push("los gastos fijos");
+          if (!cargaOk.presupuestos) faltan.push("los presupuestos");
+          if (faltan.length && r[1] && r[2]) {
+            datosCargadosDe = null;
+            toast("No pude cargar " + faltan.join(", ") + ". Recarga la app ⚠");
+          }
           // Si la carga falla, avisar en vez de mostrar la app vacía como si no
           // hubiera nada guardado.
           if (!r[1] || !r[2]) {
             datosCargadosDe = null;   // así se reintenta en el siguiente aviso de sesión
+            // Sin conexión: enseñar la última copia guardada en este dispositivo
+            if (usarCopiaLocal(session.user.id)) { render(); return; }
             toast("No pude cargar tus datos. Revisa la conexión ⚠");
+            return;
           }
+          if (faltan.length === 0) guardarCopiaLocal(session.user.id);
+          salirModoSinConexion();
         });
       } else {
         currentUser = null;
@@ -1702,11 +1742,62 @@ var Importador = (function () {
     });
   }
 
+  // ---------- Copia local para usar la app sin conexión ----------
+  // Cada vez que los datos cargan bien se guarda una copia en este dispositivo.
+  // Si al abrir no hay red, se muestra esa copia (solo para consultar) con un aviso.
+  // Al cerrar sesión se borra.
+  var modoSinConexion = false;
+  function claveCopia(uid) { return "gastos-copia-" + uid; }
+  function guardarCopiaLocal(uid) {
+    try {
+      localStorage.setItem(claveCopia(uid), JSON.stringify({
+        fecha: new Date().toISOString(), expenses: expenses, debts: debts, fijos: fijos,
+        presupuestos: presupuestos, catsPersonal: catsPersonal, perfil: perfil
+      }));
+    } catch (e) { /* sin espacio: no pasa nada, solo no habrá copia */ }
+  }
+  function borrarCopiaLocal(uid) { try { localStorage.removeItem(claveCopia(uid)); } catch (e) {} }
+  function usarCopiaLocal(uid) {
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem(claveCopia(uid)) || "null"); } catch (e) {}
+    if (!c || !c.expenses) return false;
+    expenses = c.expenses; debts = c.debts || []; fijos = c.fijos || [];
+    presupuestos = c.presupuestos || {}; perfil = c.perfil || perfil;
+    catsPersonal = {};
+    Object.keys(c.catsPersonal || {}).forEach(function (id) { if (idCatSeguro(id)) catsPersonal[id] = c.catsPersonal[id]; });
+    recalcularCategorias();
+    // Con datos de la copia no se deja tocar ajustes ni categorías
+    cargaOk = { perfil: false, fijos: false, presupuestos: false, categorias: false };
+    modoSinConexion = true;
+    var d = new Date(c.fecha);
+    var bar = document.getElementById("offlineBar");
+    bar.textContent = "📴 Sin conexión: ves tus datos del " + d.toLocaleDateString("es-ES") + " a las " +
+      d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) + ". Los cambios no se guardarán hasta que vuelva la red.";
+    bar.classList.add("show");
+    return true;
+  }
+  function salirModoSinConexion() {
+    modoSinConexion = false;
+    var bar = document.getElementById("offlineBar");
+    if (bar) bar.classList.remove("show");
+  }
+  // Al volver la red, se recarga para traer los datos de verdad
+  window.addEventListener("online", function () { if (modoSinConexion) location.reload(); });
+
   // ---------- Storage (Supabase) ----------
   // IMPORTANTE: todas estas funciones devuelven true si Supabase confirmó la
   // operación y false si falló. Quien las llama TIENE que deshacer el cambio en
   // pantalla cuando devuelvan false. Si no, la app mostraría un movimiento que
   // en realidad no se guardó, y al recargar habría desaparecido.
+  // Qué partes se cargaron bien. Si el perfil o las categorías no se cargaron,
+  // no se dejan guardar: se escribirían los valores de serie encima de los del usuario.
+  var cargaOk = { perfil: true, fijos: true, presupuestos: true, categorias: true };
+  function bloqueadoPorCarga(parte) {
+    if (cargaOk[parte]) return false;
+    toast("No se cargaron bien tus datos. Recarga la app antes de cambiar esto ⚠");
+    return true;
+  }
+
   function fallo(donde, err) {
     console.error(donde, err);
     return false;
@@ -1844,6 +1935,7 @@ var Importador = (function () {
   }
 
   function savePerfil(nuevo) {
+    if (bloqueadoPorCarga("perfil")) return Promise.resolve(false);
     var row = {
       user_id: currentUser.id,
       ciudad: nuevo.ciudad || "",
@@ -1896,6 +1988,7 @@ var Importador = (function () {
         if (res.error) return fallo("loadCategorias", res.error);
         catsPersonal = {};
         (res.data || []).forEach(function (r) {
+          if (!idCatSeguro(r.cat_id)) return;
           catsPersonal[r.cat_id] = { label: r.label, emoji: r.emoji, color: r.color,
                                      oculta: !!r.oculta, propia: !!r.propia, orden: r.orden };
         });
@@ -1905,6 +1998,7 @@ var Importador = (function () {
   }
 
   function saveCategoria(c) {
+    if (bloqueadoPorCarga("categorias")) return Promise.resolve(false);
     var row = { user_id: currentUser.id, cat_id: c.id, label: c.label || null, emoji: c.emoji || null,
                 color: c.color || null, oculta: !!c.oculta, propia: !!c.propia,
                 orden: (c.orden == null ? null : c.orden), updated_at: new Date().toISOString() };
@@ -2049,7 +2143,7 @@ var Importador = (function () {
           '<span class="ci-amt">' + eur(e.amount) + '</span>' +
           '<span class="ci-chev">›</span></div>';
       }).join("");
-      return '<div class="catbar-wrap' + isOpen + '" data-cat="' + s.id + '">' +
+      return '<div class="catbar-wrap' + isOpen + '" data-cat="' + esc(s.id) + '">' +
         '<div class="catbar-head">' +
         '<span class="emoji">' + s.emoji + '</span>' +
         '<span class="lbl">' + esc(s.label) + '</span>' +
@@ -2119,12 +2213,12 @@ var Importador = (function () {
       if (e.reembolsable) sub += e.reembolsado ? " · ya devuelto" : " · te lo deben";
       var amtTxt = esIngreso ? ("+" + eur(e.amount)) : eur(e.amount);
       var amtColor = esIngreso ? ' style="color:var(--income)"' : (e.reembolsable ? ' style="color:var(--faint)"' : '');
-      html += '<div class="item" data-id="' + e.id + '"' + (e.reembolsable ? ' style="border-style:dashed"' : '') + '>' +
+      html += '<div class="item" data-id="' + esc(e.id) + '"' + (e.reembolsable ? ' style="border-style:dashed"' : '') + '>' +
         '<div class="ico" style="background:' + icoBg + (e.reembolsable ? ';opacity:.55' : '') + '">' + ico + '</div>' +
         '<div class="mid"><div class="t">' + esc(e.note || sub) + '</div>' +
         '<div class="s">' + esc(sub) + '</div></div>' +
         '<div class="amt"' + amtColor + '>' + amtTxt + '</div>' +
-        '<button class="item-del" data-del-id="' + e.id + '" aria-label="Borrar">🗑</button></div>';
+        '<button class="item-del" data-del-id="' + esc(e.id) + '" aria-label="Borrar">🗑</button></div>';
     });
     if (curDay !== null) html += "</div>";
     return html;
@@ -2247,7 +2341,7 @@ var Importador = (function () {
     return '<div class="card"><h3>📈 Tendencia por categoría</h3>' +
       '<select id="tendCat" class="txt-input" style="margin-bottom:14px">' +
       opciones.map(function (c) {
-        return '<option value="' + c.id + '"' + (c.id === catTendencia ? " selected" : "") + '>' + c.emoji + " " + esc(c.label) + '</option>';
+        return '<option value="' + esc(c.id) + '"' + (c.id === catTendencia ? " selected" : "") + '>' + c.emoji + " " + esc(c.label) + '</option>';
       }).join("") + '</select>' +
       '<div id="tendGrafico">' + graficoTendenciaHTML(etapa, claves) + '</div></div>';
   }
@@ -2412,7 +2506,7 @@ var Importador = (function () {
       : items.map(function (e) {
           var esIng = e.kind === "ingreso";
           var c = cat(e.categoryId);
-          return '<div class="item" data-id="' + e.id + '">' +
+          return '<div class="item" data-id="' + esc(e.id) + '">' +
             '<div class="ico" style="background:' + (esIng ? "var(--income-soft)" : c.color + "22") + '">' + (esIng ? "💰" : c.emoji) + '</div>' +
             '<div class="mid"><div class="t">' + esc(e.note || (esIng ? "Ingreso" : c.label)) + '</div>' +
             '<div class="s">' + esc((esIng ? "Ingreso" : c.label) + (e.cuenta ? " · " + e.cuenta : "")) + '</div></div>' +
@@ -2471,14 +2565,14 @@ var Importador = (function () {
       var icon = esTeDeben ? "📥" : "📤";
       var color = esTeDeben ? "var(--income)" : "var(--expense)";
       var bg = esTeDeben ? "var(--income-soft)" : "var(--expense-soft)";
-      return '<div class="item" data-debt-id="' + d.id + '">' +
+      return '<div class="item" data-debt-id="' + esc(d.id) + '">' +
         '<div class="ico" style="background:' + bg + '">' + icon + '</div>' +
         '<div class="mid"><div class="t">' + esc(d.persona) + '</div>' +
         '<div class="s">' + (d.note ? esc(d.note) + " · " : "") + shortDate(d.date) + '</div></div>' +
         '<div class="amt" style="color:' + color + '">' + eur(d.amount) + '</div>' +
-        (d.settled ? '' : '<button class="debt-settle" data-settle-id="' + d.id + '" title="Marcar como pagada">✓</button>') +
-        (d.settled ? '' : '<button class="debt-adjust" data-adjust-id="' + d.id + '" title="Actualizar importe">±</button>') +
-        '<button class="debt-del" data-del-debt-id="' + d.id + '" title="Borrar">🗑</button>' +
+        (d.settled ? '' : '<button class="debt-settle" data-settle-id="' + esc(d.id) + '" title="Marcar como pagada">✓</button>') +
+        (d.settled ? '' : '<button class="debt-adjust" data-adjust-id="' + esc(d.id) + '" title="Actualizar importe">±</button>') +
+        '<button class="debt-del" data-del-debt-id="' + esc(d.id) + '" title="Borrar">🗑</button>' +
         '</div>';
     }
 
@@ -2650,7 +2744,9 @@ var Importador = (function () {
       var antesAmount = deuda.amount, antesSettled = deuda.settled;
       var nuevo = tipo === "pagar" ? (deuda.amount - adj) : (deuda.amount + adj);
       var liquidada = nuevo <= 0;
-      if (liquidada) { deuda.amount = 0; deuda.settled = true; }
+      // Al liquidarla se conserva el último importe pendiente, para que el histórico
+      // de liquidadas diga cuánto era (antes se quedaba en 0 €).
+      if (liquidada) { deuda.settled = true; }
       else { deuda.amount = Math.round(nuevo * 100) / 100; }
       closeModal();
       render();
@@ -2957,7 +3053,7 @@ var Importador = (function () {
         '<span style="font-size:16px;width:24px;text-align:center;flex-shrink:0">' + c.emoji + '</span>' +
         '<span style="flex:1;min-width:0;font-size:13px">' + esc(c.label) +
         '<br><span style="font-size:11px;color:var(--faint)">este mes: ' + eurShort(gastado[c.id] || 0) + '</span></span>' +
-        '<input class="presup-in" data-cat="' + c.id + '" type="text" inputmode="decimal" placeholder="—" ' +
+        '<input class="presup-in" data-cat="' + esc(c.id) + '" type="text" inputmode="decimal" placeholder="—" ' +
         'value="' + (lim != null ? esc(String(lim).replace(".", ",")) : "") + '" ' +
         'style="width:86px;flex-shrink:0;border:1.5px solid var(--line);border-radius:9px;padding:9px;text-align:right;font-family:\'Hanken Grotesk\';font-size:13.5px;outline:none">' +
         '</div>';
@@ -3258,6 +3354,8 @@ var Importador = (function () {
     });
 
     document.getElementById("logoutBtn").addEventListener("click", function () {
+      // La copia sin conexión es solo para quien tiene la sesión abierta
+      if (currentUser) borrarCopiaLocal(currentUser.id);
       sb.auth.signOut().then(function () {
         closeModal();
         toast("Sesión cerrada");
@@ -3288,7 +3386,7 @@ var Importador = (function () {
   // ---------- Modal ----------
   function catGrid(selected) {
     return catsParaElegir(selected).map(function (c) {
-      return '<button type="button" class="cat-chip' + (c.id === selected ? " on" : "") + '" data-cat="' + c.id + '">' +
+      return '<button type="button" class="cat-chip' + (c.id === selected ? " on" : "") + '" data-cat="' + esc(c.id) + '">' +
         '<span class="e">' + c.emoji + '</span><span class="nm">' + esc(c.label) + '</span></button>';
     }).join("");
   }
@@ -3314,6 +3412,9 @@ var Importador = (function () {
     editingId = opts.id || null;
     formCat = opts.categoryId || "super";
     formKind = opts.kind || "gasto";
+    // Categoría que tenía el movimiento al abrirlo: si un gasto se pasa a ingreso
+    // la conserva, para que al volver a gasto no se haya perdido.
+    formCatOriginal = editingId && opts.categoryId && opts.categoryId !== "otros" ? opts.categoryId : null;
     formCuenta = opts.cuenta || "";
     var amount = opts.amount != null ? String(opts.amount).replace(".", ",") : "";
     var date = opts.date || todayISO();
@@ -3405,7 +3506,9 @@ var Importador = (function () {
     var cuenta = selCuenta ? selCuenta.value : formCuenta;
     var reemb = document.getElementById("fReemb").checked;
     var esIngreso = formKind === "ingreso";
-    var catFinal = esIngreso ? "otros" : formCat; // los ingresos no usan categoría de gasto
+    // Los ingresos nuevos van a "otros" (no usan categoría de gasto); uno que antes era
+    // un gasto conserva la suya por si se vuelve a cambiar a gasto.
+    var catFinal = esIngreso ? (formCatOriginal || "otros") : formCat;
     var palabra = esIngreso ? "Ingreso" : "Gasto";
 
     if (editingId) {
@@ -4194,6 +4297,32 @@ var Importador = (function () {
     toast("CSV descargado ✓");
   }
 
+  // Copia completa: además de los movimientos, deudas, gastos fijos, presupuestos,
+  // categorías personalizadas, reglas y ajustes. El CSV sigue siendo lo que se
+  // vuelve a importar; esto es la copia de seguridad de todo.
+  function exportTodo() {
+    var copia = {
+      app: "Mis Gastos", version: 1, fecha: new Date().toISOString(),
+      perfil: perfil,
+      movimientos: expenses,
+      deudas: debts,
+      gastosFijos: fijos,
+      presupuestos: presupuestos,
+      categorias: catsPersonal,
+      reglas: reglas
+    };
+    var blob = new Blob([JSON.stringify(copia, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "mis-gastos-copia_" + todayISO() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast("Copia completa descargada ✓");
+  }
+
   // ---------- Toast ----------
   var toastTimer = null;
   function toast(msg) {
@@ -4235,6 +4364,7 @@ var Importador = (function () {
     });
     document.getElementById("exportBtn").addEventListener("click", exportCSV);
     document.getElementById("exportBtn2").addEventListener("click", exportCSV);
+    document.getElementById("exportTodoBtn").addEventListener("click", exportTodo);
 
     document.getElementById("content").addEventListener("click", function (ev) {
       // Marcar un gasto adelantado como ya devuelto. Va ANTES que el de deudas
