@@ -78,6 +78,9 @@
     igual("diccionario: Mercadona", I.clasificar("Mercadona Valencia", ctx).categoryId, "super");
     igual("diccionario: Uber Eats antes que Uber", I.clasificar("UBER EATS pedido", ctx).categoryId, "comer");
     igual("diccionario: Uber viaje", I.clasificar("Uber trip", ctx).categoryId, "transporte");
+    igual("diccionario: MediaMarkt → compras", I.clasificar("MEDIAMARKT NL", ctx).categoryId, "compras");
+    igual("diccionario: Amazon Prime sigue en suscripciones", I.clasificar("Amazon Prime Video", ctx).categoryId, "suscripciones");
+    igual("diccionario: Zooplus → mascotas", I.clasificar("Zooplus AG", ctx).categoryId, "mascotas");
     igual("'bar' no salta en 'Barcelona'", I.clasificar("Barcelona souvenirs", ctx).categoryId, "sin_clasificar");
     igual("desconocido → sin_clasificar", I.clasificar("Fulanito SL", ctx), { categoryId: "sin_clasificar", origen: null });
     igual("categoría que no existe no se usa", I.clasificar("Mercadona", { existe: function () { return false; } }).categoryId, "sin_clasificar");

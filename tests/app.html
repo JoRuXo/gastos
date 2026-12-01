@@ -19,7 +19,10 @@ var FAKE = String(function () {
   var hoy = new Date();
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   var tablas = { gastos: [], deudas: [], perfiles: [{ user_id: "u1", ciudad: "Aalsmeer", etapa_nombre: "", etapa_inicio: null, cuentas: ["Santander", "Trade Republic"] }],
-    fijos: [], presupuestos: [], categorias: [], reglas: [] };
+    fijos: [], presupuestos: [],
+    // Un usuario veterano que conserva su nombre antiguo de una categoría de serie
+    categorias: [{ user_id: "u1", cat_id: "valencia", label: "Valencia y pareja", emoji: "❤️", color: null, oculta: false, propia: false, orden: null }],
+    reglas: [] };
   var comercios = [["Mercadona Valencia", "super"], ["Albert Heijn Aalsmeer", "super"], ["Bar Lola", "comer"], ["Netflix", "suscripciones"], ["OVpay", "transporte"]];
   for (var i = 0; i < 1500; i++) {
     var d = new Date(hoy); d.setDate(d.getDate() - Math.floor(i / 3) - 2);

@@ -131,8 +131,11 @@ La tabla `gastos` tiene además:
 
 Las **seis** tablas (`gastos`, `deudas`, `perfiles`, `fijos`, `presupuestos`, `categorias`) —siete con `reglas`— tienen RLS activado con 4 políticas (select/insert/update/delete), con nombres en español (`ver propios gastos`, `crear propias deudas`, `editar propio perfil`, `borrar propios fijos`…). **Ojo con la forma de escribirlas:** usan `(select auth.uid()) = user_id`, no `auth.uid() = user_id`. El `select` hace que Postgres lo evalúe una vez por consulta en vez de una vez por fila; sin él, el auditor de rendimiento de Supabase da 8 avisos. La condición es idéntica.
 
-### Las 18 categorías — IDs SAGRADOS, nunca cambiar
-`vivienda`, `suministros`, `super`, `comer`, `transporte`, `coche`, `viajes`, `salud`, `telefono`, `suscripciones`, `estudios`, `ropa`, `valencia`, `ocio`, `peluqueria`, `tramites`, `otros`, `sin_clasificar`
+### Las 21 categorías — IDs SAGRADOS, nunca cambiar
+`vivienda`, `suministros`, `super`, `comer`, `transporte`, `coche`, `viajes`, `salud`, `telefono`, `suscripciones`, `estudios`, `ropa`, `valencia`, `ocio`, `peluqueria`, `compras`, `regalos`, `mascotas`, `tramites`, `otros`, `sin_clasificar`
+
+- **Nombres de serie neutros desde el 1 dic 2026** (para que sirvan a cualquiera): `vivienda` = Vivienda, `transporte` = Transporte 🚌, `ropa` = Ropa y calzado, `valencia` = Familia y pareja, `peluqueria` = Cuidado personal 💇. Los **ids no cambiaron**. A Alberto se le guardaron sus nombres de antes en `categorias`, así que él los sigue viendo igual; sus amigos ven los nuevos.
+- **`compras`** (🛍️ Compras y tecnología), **`regalos`** (🎁) y **`mascotas`** (🐾) se añadieron el 1 dic 2026. Quien no las use, las oculta.
 
 - **`estudios`** (📚, color `#3F7E7A`) se añadió el 3 de julio de 2026.
 
@@ -158,7 +161,7 @@ Nació de un problema real: en junio de 2026 Alberto adelantó 56,15 € de la I
 Los pendientes salen en la tarjeta **💸 Pendiente de cobro** del Resumen, con un ✓ para marcar que ya te lo devolvieron.
 
 ### Categorías: se pueden personalizar, pero los IDs son intocables
-`CATS_BASE` tiene las 18 de serie. La tabla `categorias` guarda lo que cada usuario cambia encima (nombre, emoji, color, ocultar) y las que crea nuevas; `recalcularCategorias()` mezcla ambas en `CATS`.
+`CATS_BASE` tiene las 21 de serie. La tabla `categorias` guarda lo que cada usuario cambia encima (nombre, emoji, color, ocultar) y las que crea nuevas; `recalcularCategorias()` mezcla ambas en `CATS`.
 
 **Reglas que no se pueden saltar:**
 - Un `cat_id` **nunca** se renombra ni se borra si tiene movimientos: están guardados con ese id.
@@ -220,14 +223,14 @@ El login tiene *"¿Has olvidado la contraseña?"*: manda un correo con `sb.auth.
 - **Borrar mes completo:** botón con doble confirmación, borra solo los movimientos del mes que se está viendo.
 - **Exportar CSV:** incluye columna de tipo (gasto/ingreso).
 - **Botón físico de cerrar (✕):** fijo en la esquina superior derecha de la pantalla, visible en cualquier ventana modal (pegar movimientos, escanear, deudas, cuenta...). Se añadió porque en Safari/iPhone el teclado a veces tapa toda la zona de fondo que se usaba para cerrar tocando fuera.
-- **Service worker:** `sw.js`, estrategia *network-first* (intenta red primero, cae a caché si falla). Hay que **subir cache version** (`mis-gastos-vN`) cada vez que se despliega un cambio relevante, para forzar que los navegadores descarten la caché vieja. Versión actual: **`v20`**.
+- **Service worker:** `sw.js`, estrategia *network-first* (intenta red primero, cae a caché si falla). Hay que **subir cache version** (`mis-gastos-vN`) cada vez que se despliega un cambio relevante, para forzar que los navegadores descarten la caché vieja. Versión actual: **`v21`**.
 - **Carga paginada:** Supabase devuelve como mucho 1.000 filas por consulta. `selectTodo(tabla)` pide `gastos` y `deudas` de 1.000 en 1.000 (ordenado por fecha y luego id). Antes se perdían los movimientos más antiguos sin avisar.
 - **Sesión:** `onAuthStateChange` solo recarga los datos si cambia el usuario (`datosCargadosDe`); antes lo descargaba todo cada hora al renovarse la sesión.
 - **Si un guardado falla, se deshace en pantalla.** Las funciones de `Storage` (`saveExpense`, `deleteExpense`, `saveDebt`…) devuelven `true`/`false` según si Supabase confirmó. **Quien las llama TIENE que revertir el cambio local cuando devuelvan `false`.** Antes no se hacía y la app mostraba movimientos que en realidad no se habían guardado: al recargar desaparecían. Si se añade una operación nueva, seguir el mismo patrón.
 - **Antiduplicados al importar:** ver «Importar extractos desde la app». Compara **al céntimo** (tolerancia 0,005) y cuenta repeticiones dentro del lote: si hubo tres cafés de 0,50 € y solo uno está guardado, deja entrar los otros dos.
 
 ### Pruebas
-- `tests/index.html` — **51 tests** del `Importador` (fechas, importes, conceptos, clasificación, CSV de ING NL / español / inglés / app / Trade Republic, PDF genérico y de Santander, duplicados, traspasos, transferencias a uno mismo, anulaciones y retrocesiones). Lee el bloque `importador` del propio `index.html`.
+- `tests/index.html` — **54 tests** del `Importador` (fechas, importes, conceptos, clasificación, CSV de ING NL / español / inglés / app / Trade Republic, PDF genérico y de Santander, duplicados, traspasos, transferencias a uno mismo, anulaciones y retrocesiones). Lee el bloque `importador` del propio `index.html`.
 - `tests/app.html` — abre la app entera con un **Supabase falso** en memoria (1.500 movimientos, para probar la paginación; `window.__fallarGuardado = true` simula fallos). No toca datos reales.
 - Se abren con un servidor local: `python -m http.server 8765` en la carpeta (está en `.claude/launch.json`) y `http://localhost:8765/tests/`. Con doble clic no funcionan.
 
@@ -391,4 +394,4 @@ Cuatro funciones nuevas. Ninguna toca el flujo de importar extractos, que sigue 
 - **Afinado con muestras reales** (caché `v20`): Alberto dejó en `muestras/` su extracto de Santander (PDF) y de Trade Republic (CSV). Se leen enteros (130 y 258 movimientos), con conceptos limpios, transferencias a su propio nombre como traspaso y retrocesiones emparejadas con su recibo. 5 tests nuevos con datos inventados del mismo formato.
 - **Recategorización de los `sin_clasificar` de Alberto** (con su visto bueno, por el SQL Editor): 82 de 104 pasaron a su categoría siguiendo su propio historial; después, con sus respuestas: los Bizums a amigos → `ocio` (7); 4 transferencias a su propio nombre eran **traspasos Santander ↔ Trade Republic** y se quitaron de `gastos`; un envío de 250 € era el abono de una deuda que **ya se había restado** de `deudas` en agosto, así que también se quitó (estaba contado dos veces). Quedan 10 comercios desconocidos en `sin_clasificar` hasta que él diga qué son.
 - **Skills del proyecto** en `.claude/skills/`: `entregar-cambio` (lista de comprobación antes de cada subida) y `categorizar-movimientos` (cómo clasificar sus movimientos en Supabase). Alberto pidió usar todas las skills útiles en las siguientes fases y crear las que falten.
-- **Propuesta de categorías para todo el mundo** (pendiente de su decisión, porque sus amigos verían los nombres nuevos): renombrar «Valencia y pareja» → Familia y pareja, «Bici y transporte» → Transporte, «Habitación / Vivienda» → Vivienda, «Peluquería» → Cuidado personal, «Ropa y cuidado» → Ropa y calzado; añadir Compras y tecnología, Regalos y Mascotas; no quitar ninguna. A Alberto se le guardarían sus nombres actuales en `categorias`.
+- **Categorías para todo el mundo** (aprobado por Alberto, caché `v21`): renombrar «Valencia y pareja» → Familia y pareja, «Bici y transporte» → Transporte, «Habitación / Vivienda» → Vivienda, «Peluquería» → Cuidado personal, «Ropa y cuidado» → Ropa y calzado; añadir Compras y tecnología, Regalos y Mascotas; no quitar ninguna. A Alberto se le guardaron sus nombres actuales en `categorias` antes de publicar (sus amigos sí ven los nuevos). El diccionario conoce ya comercios de las nuevas (MediaMarkt, Amazon, Coolblue, Zooplus, Kiwoko, Sephora…).
