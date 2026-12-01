@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tests del importador — Mis Gastos</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #111; }
+  h1 { font-size: 20px; } .ok { color: #16A34A; } .ko { color: #DC2626; font-weight: 600; }
+  li { margin: 3px 0; font-size: 13.5px; } pre { background: #F3F4F6; padding: 6px; font-size: 12px; white-space: pre-wrap; }
+  #res { font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Tests del importador</h1>
+<p>Lee el bloque <code>&lt;script id="importador"&gt;</code> del propio <code>index.html</code> y lo prueba. Abre esta página con un servidor local (no con doble clic).</p>
+<div id="res">Ejecutando…</div>
+<ul id="lista"></ul>
+<script>
+(function () {
+  var ok = 0, ko = 0, ul = document.getElementById("lista");
+  function linea(bien, nombre, detalle) {
+    var li = document.createElement("li");
+    li.className = bien ? "ok" : "ko";
+    li.textContent = (bien ? "✓ " : "✗ ") + nombre;
+    if (detalle) { var pre = document.createElement("pre"); pre.textContent = detalle; li.appendChild(pre); }
+    ul.appendChild(li);
+    bien ? ok++ : ko++;
+  }
+  function igual(nombre, real, esperado) {
+    var a = JSON.stringify(real), b = JSON.stringify(esperado);
+    linea(a === b, nombre, a === b ? "" : "esperado: " + b + "\nobtenido: " + a);
+  }
+
+  fetch("../index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+    var m = html.match(/<script id="importador">([\s\S]*?)<\/script>/);
+    if (!m) throw new Error("No encuentro el bloque importador en index.html");
+    (0, eval)(m[1]);
+    var I = window.Importador;
+
+    // --- Fechas
+    var anio = { anio: 2026 };
+    igual("fecha dd/mm/aaaa", I.leerFecha("04/06/2026"), "2026-06-04");
+    igual("fecha d-m-aa", I.leerFecha("4-6-26"), "2026-06-04");
+    igual("fecha ISO", I.leerFecha("2026-06-04"), "2026-06-04");
+    igual("fecha aaaammdd (ING NL)", I.leerFecha("20260604"), "2026-06-04");
+    igual("fecha '4 jun 2026'", I.leerFecha("4 jun 2026"), "2026-06-04");
+    igual("fecha '04 JUN' con año del extracto", I.leerFecha("04 JUN", anio), "2026-06-04");
+    igual("fecha holandesa '4 mei 2026'", I.leerFecha("4 mei 2026"), "2026-05-04");
+    igual("fecha imposible 31/06", I.leerFecha("31/06/2026"), null);
+    igual("fecha mm/dd si se pide", I.leerFecha("06/04/2026", { orden: "mdy" }), "2026-06-04");
+
+    // --- Importes
+    igual("importe -23,40", I.leerImporte("-23,40"), -23.4);
+    igual("importe 23,40- (signo detrás)", I.leerImporte("23,40-"), -23.4);
+    igual("importe (23,40)", I.leerImporte("(23,40)"), -23.4);
+    igual("importe 1.234,56", I.leerImporte("1.234,56"), 1234.56);
+    igual("importe 1,234.56 (inglés)", I.leerImporte("1,234.56"), 1234.56);
+    igual("importe € 12", I.leerImporte("€ 12"), 12);
+    igual("importe 12,5", I.leerImporte("12,5"), 12.5);
+    igual("importe 1.234 (miles)", I.leerImporte("1.234"), 1234);
+    igual("una fecha no es un importe", isNaN(I.leerImporte("2026-06-04")), true);
+    igual("texto no es un importe", isNaN(I.leerImporte("abc")), true);
+
+    // --- Conceptos
+    igual("pasarela CCV*", I.limpiarConcepto("CCV*BAR LOLA"), "BAR LOLA");
+    igual("PAYPAL *", I.limpiarConcepto("PAYPAL *NETFLIX"), "NETFLIX");
+    igual("compra tarjeta + nº enmascarado", I.limpiarConcepto("COMPRA TARJ. 5402XXXXXXXX1234 MERCADONA VALENCIA"), "MERCADONA VALENCIA");
+    igual("BEA Betaalpas (NL)", I.limpiarConcepto("BEA, Betaalpas Jumbo Aalsmeer"), "Jumbo Aalsmeer");
+    igual("clave de comercio", I.claveConcepto("CCV*Albert Heijn 1234 Aalsmeer"), "albert heijn aalsmeer");
+
+    // --- Clasificación
+    var idx = I.construirIndice([
+      { note: "Cafe Central Aalsmeer", categoryId: "comer", kind: "gasto" },
+      { note: "CCV*Cafe Central Aalsmeer", categoryId: "comer", kind: "gasto" }]);
+    var ctx = { indice: idx, reglas: [{ patron: "gimnasio pepe", categoryId: "ocio" }] };
+    igual("aprende del historial", I.clasificar("CAFE CENTRAL AALSMEER NL", ctx), { categoryId: "comer", origen: "historial" });
+    igual("regla del usuario gana", I.clasificar("Recibo Gimnasio Pepe SL", ctx), { categoryId: "ocio", origen: "regla" });
+    igual("diccionario: Mercadona", I.clasificar("Mercadona Valencia", ctx).categoryId, "super");
+    igual("diccionario: Uber Eats antes que Uber", I.clasificar("UBER EATS pedido", ctx).categoryId, "comer");
+    igual("diccionario: Uber viaje", I.clasificar("Uber trip", ctx).categoryId, "transporte");
+    igual("'bar' no salta en 'Barcelona'", I.clasificar("Barcelona souvenirs", ctx).categoryId, "sin_clasificar");
+    igual("desconocido → sin_clasificar", I.clasificar("Fulanito SL", ctx), { categoryId: "sin_clasificar", origen: null });
+    igual("categoría que no existe no se usa", I.clasificar("Mercadona", { existe: function () { return false; } }).categoryId, "sin_clasificar");
+
+    // --- CSV de bancos
+    var ing = '"Datum";"Naam / Omschrijving";"Rekening";"Tegenrekening";"Code";"Af Bij";"Bedrag (EUR)";"Mutatiesoort";"Mededelingen"\n' +
+      '"20261104";"Albert Heijn 1234";"NL00";"";"BA";"Af";"23,40";"Betaalautomaat";"Pasvolgnr"\n' +
+      '"20261105";"Werkgever BV";"NL00";"NL11";"OV";"Bij";"2.100,00";"Overschrijving";"Salaris"\n';
+    var r = I.movimientosDesdeCSV(I.analizarCSV(ing));
+    igual("ING NL: 2 movimientos", r.lista.length, 2);
+    igual("ING NL: Af = gasto", [r.lista[0].kind, r.lista[0].amount, r.lista[0].date], ["gasto", 23.4, "2026-11-04"]);
+    igual("ING NL: Bij = ingreso", [r.lista[1].kind, r.lista[1].amount], ["ingreso", 2100]);
+
+    var san = "Cuenta;ES00 0000\nTitular;Fulano\n\nFecha Operación;Fecha Valor;Concepto;Importe;Saldo\n" +
+      "04/11/2026;04/11/2026;Compra Tarj. 5402XXXX1234 Mercadona;-23,40;1.000,00\n05/11/2026;05/11/2026;Nomina;1.500,00;2.500,00\n";
+    r = I.movimientosDesdeCSV(I.analizarCSV(san));
+    igual("CSV con líneas previas: salta la cabecera de cuenta", r.lista.map(function (x) { return [x.date, x.kind, x.amount, x.note]; }),
+      [["2026-11-04", "gasto", 23.4, "Mercadona"], ["2026-11-05", "ingreso", 1500, "Nomina"]]);
+
+    var debeHaber = "Date,Description,Debit,Credit,Balance\n11/04/2026,Tesco,12.50,,100.00\n11/05/2026,Salary,,2000.00,2100.00\n11/13/2026,Shell,40.00,,2060.00\n";
+    r = I.movimientosDesdeCSV(I.analizarCSV(debeHaber));
+    igual("CSV inglés Debit/Credit y mm/dd", r.lista.map(function (x) { return [x.date, x.kind, x.amount]; }),
+      [["2026-11-04", "gasto", 12.5], ["2026-11-05", "ingreso", 2000], ["2026-11-13", "gasto", 40]]);
+
+    var app = "Fecha;Tipo_mov;CategoriaId;Concepto;Importe_EUR\n2026-11-04;gasto;super;Mercadona;23,40\n2026-11-05;ingreso;otros;Nomina;1500,00\n";
+    r = I.movimientosDesdeCSV(I.analizarCSV(app));
+    igual("CSV de la app / de la IA", r.lista.map(function (x) { return [x.kind, x.categoryId, x.amount]; }), [["gasto", "super", 23.4], ["ingreso", "otros", 1500]]);
+
+    var raro = "a;b;c\n04/11/2026;Cosa;-5,00\n";
+    var an = I.analizarCSV(raro);
+    igual("CSV sin cabeceras conocidas pide ayuda", an.faltan, true);
+
+    // --- Texto de PDF
+    var pdf = ["Extracto noviembre 2026", "Fecha Fecha valor Concepto Importe Saldo",
+      "04/11/2026 04/11/2026 COMPRA TARJ. MERCADONA 23,40 976,60", "VALENCIA",
+      "05/11/2026 05/11/2026 NOMINA EMPRESA SL 1.500,00 2.476,60", "06/11/2026 06/11/2026 CCV*BAR LOLA 3,20 2.473,40", "Saldo final 2.473,40"];
+    var mv = I.movimientosDesdeLineas(pdf);
+    igual("PDF sin signo: deduce gasto/ingreso por el saldo", mv.map(function (x) { return [x.date, x.kind, x.amount, x.note]; }),
+      [["2026-11-04", "gasto", 23.4, "MERCADONA VALENCIA"], ["2026-11-05", "ingreso", 1500, "NOMINA EMPRESA SL"], ["2026-11-06", "gasto", 3.2, "BAR LOLA"]]);
+    var pdfDesc = ["06/11/2026 BAR LOLA 3,20 2.473,40", "05/11/2026 NOMINA 1.500,00 2.476,60", "04/11/2026 MERCADONA 23,40 976,60"];
+    igual("PDF con lo más reciente arriba", I.movimientosDesdeLineas(pdfDesc).map(function (x) { return x.kind; }), ["gasto", "ingreso", "gasto"]);
+    var pdfSigno = ["06/11/2026 CCV*BAR LOLA -3,20 EUR", "07/11/2026 Transferencia recibida +50,00 EUR", "08 NOV Netflix 12,99-"];
+    igual("PDF con signos y fecha sin año", I.movimientosDesdeLineas(pdfSigno, { anio: 2026 }).map(function (x) { return [x.date, x.kind, x.amount]; }),
+      [["2026-11-06", "gasto", 3.2], ["2026-11-07", "ingreso", 50], ["2026-11-08", "gasto", 12.99]]);
+    igual("Une trozos de PDF en líneas", I.lineasDesdeItemsPDF([{ str: "04/11/2026", x: 10, y: 700, w: 40 }, { str: "MERCADONA", x: 60, y: 700.5, w: 50 },
+      { str: "-23,40", x: 300, y: 699.8, w: 30 }, { str: "05/11/2026", x: 10, y: 680, w: 40 }, { str: "BAR", x: 60, y: 680, w: 20 }]),
+      ["04/11/2026 MERCADONA -23,40", "05/11/2026 BAR"]);
+
+    // --- Duplicados, traspasos, anulaciones
+    var lote = [
+      { date: "2026-11-04", amount: 23.4, kind: "gasto", cuenta: "A", note: "x" },
+      { date: "2026-11-04", amount: 23.4, kind: "gasto", cuenta: "A", note: "x" },
+      { date: "2026-11-06", amount: 10, kind: "gasto", cuenta: "A", note: "y" },
+      { date: "2026-11-10", amount: 500, kind: "gasto", cuenta: "Santander", note: "Transferencia" },
+      { date: "2026-11-11", amount: 500, kind: "ingreso", cuenta: "Trade Republic", note: "Einzahlung" },
+      { date: "2026-11-12", amount: 30, kind: "gasto", cuenta: "A", note: "Zara Valencia" },
+      { date: "2026-11-15", amount: 30, kind: "ingreso", cuenta: "A", note: "Devolucion Zara Valencia" }];
+    var guardados = [{ date: "2026-11-04", amount: 23.4, kind: "gasto" }, { date: "2026-11-03", amount: 10, kind: "gasto" }];
+    igual("duplicados: seguro, nuevo (repetido en el lote), posible ±5 días",
+      I.marcarDuplicados(lote, guardados).map(function (e) { return e.estado; }), ["dup", "nuevo", "posible", "nuevo", "nuevo", "nuevo", "nuevo"]);
+    igual("traspaso entre cuentas propias", I.detectarTraspasos(lote), [false, false, false, true, true, false, false]);
+    igual("cargo + devolución se anulan", I.detectarAnulaciones(lote), [false, false, false, false, false, true, true]);
+
+    document.getElementById("res").innerHTML = ko ? '<span class="ko">' + ko + " fallan</span> · " + ok + " bien" : '<span class="ok">Todo bien: ' + ok + " tests ✓</span>";
+    document.title = (ko ? "✗ " : "✓ ") + document.title;
+  }).catch(function (e) {
+    document.getElementById("res").innerHTML = '<span class="ko">Error: ' + e.message + "</span>";
+  });
+})();
+</script>
+</body>
+</html>

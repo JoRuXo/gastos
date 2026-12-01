@@ -5,7 +5,7 @@ Una PWA (Progressive Web App) de control de gastos personales. Un único fichero
 
 - **URL en producción:** https://joruxo.github.io/gastos/
 - **Repositorio GitHub:** https://github.com/JoRuXo/gastos
-- **Ficheros:** `index.html` (todo el código), `manifest.json`, `sw.js` (service worker), `icon-192.png`, `icon-512.png`
+- **Ficheros:** `index.html` (todo el código), `manifest.json`, `sw.js` (service worker), `icon-192.png`, `icon-512.png`, `tests/` (pruebas, ver «Pruebas»), `supabase/reglas.sql` (SQL de la tabla `reglas`)
 
 > **Un solo repositorio para todos.** Desde el 3 de julio de 2026 hay **un único repo/app** (`gastos`) que usan Alberto, Noel, David y Verónica. Cada uno entra con **su propia cuenta** y solo ve sus datos (RLS). Antes había 4 repos separados (gastos-Joruxo, gastos-Noel, gastos-david, gastos-veronica); ahora esos 4 quedan como **redirecciones** a esta URL. Ver sección "Un solo repositorio para todos".
 
@@ -25,7 +25,8 @@ Una PWA (Progressive Web App) de control de gastos personales. Un único fichero
 | Supabase como base de datos en la nube | Sincroniza datos entre móvil y ordenador |
 | Un solo repositorio para todos | Se mantiene y despliega una sola vez; cada persona entra con su cuenta |
 | IDs de categoría | Sagrados — están en datos reales guardados, nunca cambiarlos |
-| Modelo de IA fijo `claude-sonnet-4-20250514` | No cambiar sin confirmar (aunque actualmente no se usa, ver abajo) |
+| Modelo de IA | Hoy no se usa IA. Si algún día se añade (Edge Function), Alberto autorizó el 1 dic 2026 usar **un modelo actual de Claude** en vez del viejo `claude-sonnet-4-20250514` |
+| Leer extractos **en el propio dispositivo**, sin IA | Gratis y los datos del banco no salen del móvil (decisión del 1 dic 2026) |
 
 ## Estado actual de la arquitectura
 
@@ -112,11 +113,21 @@ updated_at timestamptz not null default now()
 primary key (user_id, cat_id)
 ```
 
+**`reglas`** — reglas de clasificación al importar (añadida el 1 dic 2026, **ver aviso**):
+```sql
+user_id     uuid        not null default auth.uid() references auth.users(id) on delete cascade
+patron      text        not null      -- texto que debe contener el concepto, p. ej. "albert heijn"
+category_id text        not null
+updated_at  timestamptz not null default now()
+primary key (user_id, patron)
+```
+⚠️ **Pendiente de crear en Supabase**: el conector de Supabase dio «sin permiso» el 1 dic 2026, así que el SQL está en `supabase/reglas.sql` para pegarlo en *SQL Editor*. Mientras no exista, la app funciona igual pero sin el botón «Recordar siempre» ni la hoja de reglas (`reglasDisponibles = false`).
+
 La tabla `gastos` tiene además:
 - `cuenta text not null default ''` — de qué banco sale el movimiento.
 - `reembolsable boolean not null default false` / `reembolsado boolean not null default false` — ver «Movimientos reembolsables».
 
-Las **seis** tablas (`gastos`, `deudas`, `perfiles`, `fijos`, `presupuestos`, `categorias`) tienen RLS activado con 4 políticas (select/insert/update/delete), con nombres en español (`ver propios gastos`, `crear propias deudas`, `editar propio perfil`, `borrar propios fijos`…). **Ojo con la forma de escribirlas:** usan `(select auth.uid()) = user_id`, no `auth.uid() = user_id`. El `select` hace que Postgres lo evalúe una vez por consulta en vez de una vez por fila; sin él, el auditor de rendimiento de Supabase da 8 avisos. La condición es idéntica.
+Las **seis** tablas (`gastos`, `deudas`, `perfiles`, `fijos`, `presupuestos`, `categorias`) —siete con `reglas`— tienen RLS activado con 4 políticas (select/insert/update/delete), con nombres en español (`ver propios gastos`, `crear propias deudas`, `editar propio perfil`, `borrar propios fijos`…). **Ojo con la forma de escribirlas:** usan `(select auth.uid()) = user_id`, no `auth.uid() = user_id`. El `select` hace que Postgres lo evalúe una vez por consulta en vez de una vez por fila; sin él, el auditor de rendimiento de Supabase da 8 avisos. La condición es idéntica.
 
 ### Las 18 categorías — IDs SAGRADOS, nunca cambiar
 `vivienda`, `suministros`, `super`, `comer`, `transporte`, `coche`, `viajes`, `salud`, `telefono`, `suscripciones`, `estudios`, `ropa`, `valencia`, `ocio`, `peluqueria`, `tramites`, `otros`, `sin_clasificar`
@@ -169,12 +180,26 @@ Resumen · Movimientos · Calendario · Evolución · Deudas
 - **Evolución:** comparación mes a mes, más una tarjeta de **tendencia por categoría** (selector + barras por mes, media y comparación con el mes anterior). Al cambiar de categoría solo se repinta el gráfico. Si el usuario ha configurado una *etapa* en su perfil (nombre + fecha de inicio), separa lo de antes y lo de después; si no la ha configurado, muestra simplemente todos los meses seguidos. **Ya no hay fechas ni ciudades fijas en el código** (antes había una constante con la fecha de mudanza de Alberto, y sus amigos veían textos que no iban con ellos).
 - **Deudas:** balance de lo que le deben y lo que debe, con botón de liquidar (✓) sin borrar el histórico.
 
-### Escaneo de tickets/PDF — ELIMINADO (26 jul 2026)
+### Importar extractos desde la app (desde el 1 dic 2026)
+Botón **📥 Importar extracto** (antes «Pegar movimientos»). Objetivo: que cualquiera suba el extracto de su banco sin pasar por una IA.
+- **Ficheros:** se eligen uno o varios a la vez (PDF, CSV, TXT). Cada fichero lleva su cuenta; «Detectar sola» la busca en el nombre del fichero y en el texto (ignorando espacios: `TradeRepublic` = `Trade Republic`).
+- **Todo se lee en el dispositivo.** El lógico vive en el bloque `<script id="importador">` (objeto `Importador`, funciones puras sin Supabase), separado del resto para poder probarlo.
+- **CSV de bancos:** detecta separador (`;` `,` tab `|`), codificación (UTF-8 o Windows-1252), líneas previas de datos de cuenta, y columnas por nombre en ES/NL/EN/DE (`SINONIMOS`): fecha, importe con signo, o cargo/abono, o columna «Af Bij». Fechas d/m o m/d (lo deduce). Si no reconoce las columnas, un asistente pregunta cuál es cada una y lo guarda como **plantilla** en `localStorage` (`gastos-plantillas-csv`). Sigue entendiendo el CSV exportado por la propia app.
+- **PDF:** con **pdf.js** (Mozilla, `pdfjs-dist@6.5.438`, versión *legacy* para móviles viejos). Se descarga solo al abrir el primer PDF y **se comprueba su huella SHA-256** antes de ejecutarlo (constantes `PDFJS_SHA256`); si se actualiza la versión, hay que poner las huellas nuevas (salen en `https://data.jsdelivr.com/v1/packages/npm/pdfjs-dist@VERSION?structure=flat`). El extractor genérico (`movimientosDesdeLineas`) toma las líneas que empiezan por fecha y acaban en importe; si hay dos importes al final, el último es el saldo. Si el extracto no pone signo, lo deduce de cómo cambia el saldo. PDF escaneado (foto) → avisa.
+- **Aún no hay perfiles por banco**: Alberto pasará PDFs de muestra (Santander, Trade Republic, banco español grande y banco holandés) en `muestras/` (está en `.gitignore`, **nunca** se suben). Con ellas se afina el extractor.
+- **Pegar texto:** formato de la app (`fecha;categoriaId;importe;concepto;tipo`, en cualquier orden), la respuesta CSV de una IA (con o sin ```), o líneas copiadas de la web del banco.
+- **Plan B — «Copiar instrucciones para tu IA»:** copia un texto para ChatGPT/Claude con la cabecera `Fecha;Tipo_mov;CategoriaId;Concepto;Importe_EUR` y la lista de categorías **del usuario**. Lo que devuelva se pega y entra por el lector de CSV.
+- **Clasificación automática** (`Importador.clasificar`), por orden: 1) reglas del usuario (tabla `reglas`), 2) lo que el usuario puso otras veces a ese comercio (historial, por las 2 primeras palabras del concepto limpio), 3) diccionario de comercios públicos (`DICCIONARIO`: Mercadona, Albert Heijn, Netflix, OVpay…). **Las reglas discretas de Alberto NO van en el diccionario**: las aprende la app de su historial.
+- **Revisión:** filtros (para añadir / sin clasificar / posibles duplicados / ya guardados / traspasos y anulaciones / todos), casilla por fila, gasto↔ingreso, cuenta y fecha editables. Al cambiar una categoría ofrece «Aplicar a N parecidos» y «Recordar siempre». Se guarda en tandas de 500; si una tanda falla, dice cuántos se guardaron y deja reintentar el resto.
+- **Antiduplicados en dos niveles** (`Importador.marcarDuplicados`): seguro = misma fecha + importe + tipo (cada guardado «caza» solo a uno del lote); **posible** = mismo importe y tipo a ±5 días (sale desmarcado). **Traspasos** entre cuentas propias (gasto en una, ingreso igual en otra a ±3 días, o concepto «traspaso»/«eigen rekening») y **anulaciones** (cargo + devolución del mismo comercio a ±10 días) salen desmarcados.
+- **Reglas:** se ven y borran en *Categorías → Reglas de clasificación*.
+
+### Escaneo de tickets/PDF con IA — ELIMINADO (26 jul 2026)
 Existió una función para escanear tickets y PDF con la API de Anthropic, pero Alberto decidió NO meter una API key de Anthropic en el navegador (coste y riesgo de que alguien la copie del repo público). Quedó inactiva, luego oculta, y el **26 jul 2026 se borró del todo**: eran unas 200 líneas de código muerto, y el botón *"🔎 Deducir del concepto"* estaba visible pero **siempre fallaba** (llamaba a la API sin clave, y además el navegador lo bloquea por CORS).
 
 Si algún día se quiere recuperar, está en el historial de Git. La forma correcta de hacerlo sería una *Edge Function* de Supabase que guarde la clave en el servidor, nunca en el navegador.
 
-**Flujo real que usa Alberto:** o le manda el extracto a Claude en una sesión como esta y se lo mete directamente en Supabase (ver «Importar movimientos desde extractos»), o pega en el botón **"Pegar movimientos"** un listado en formato `fecha;categoriaId;importe;concepto;tipo` (vía `parsePasted()`).
+**Flujo de Alberto:** sigue pudiendo mandar el extracto a Claude en una sesión como esta para que lo meta en Supabase (ver «Importar movimientos desde extractos»). Para todos los demás, el camino es **📥 Importar extracto** (sección anterior).
 
 ### Crear cuenta desde la app (desde el 5 nov 2026)
 El login tiene un enlace *«¿No tienes cuenta? Crea una»* que cambia la misma pantalla al modo registro (`sb.auth.signUp`, email + contraseña de 6+ caracteres). Antes no había registro y Alberto tenía que crear cada usuario a mano en Supabase.
@@ -190,9 +215,24 @@ El login tiene *"¿Has olvidado la contraseña?"*: manda un correo con `sb.auth.
 - **Borrar mes completo:** botón con doble confirmación, borra solo los movimientos del mes que se está viendo.
 - **Exportar CSV:** incluye columna de tipo (gasto/ingreso).
 - **Botón físico de cerrar (✕):** fijo en la esquina superior derecha de la pantalla, visible en cualquier ventana modal (pegar movimientos, escanear, deudas, cuenta...). Se añadió porque en Safari/iPhone el teclado a veces tapa toda la zona de fondo que se usaba para cerrar tocando fuera.
-- **Service worker:** `sw.js`, estrategia *network-first* (intenta red primero, cae a caché si falla). Hay que **subir cache version** (`mis-gastos-vN`) cada vez que se despliega un cambio relevante, para forzar que los navegadores descarten la caché vieja. Versión actual: **`v18`**.
+- **Service worker:** `sw.js`, estrategia *network-first* (intenta red primero, cae a caché si falla). Hay que **subir cache version** (`mis-gastos-vN`) cada vez que se despliega un cambio relevante, para forzar que los navegadores descarten la caché vieja. Versión actual: **`v19`**.
+- **Carga paginada:** Supabase devuelve como mucho 1.000 filas por consulta. `selectTodo(tabla)` pide `gastos` y `deudas` de 1.000 en 1.000 (ordenado por fecha y luego id). Antes se perdían los movimientos más antiguos sin avisar.
+- **Sesión:** `onAuthStateChange` solo recarga los datos si cambia el usuario (`datosCargadosDe`); antes lo descargaba todo cada hora al renovarse la sesión.
 - **Si un guardado falla, se deshace en pantalla.** Las funciones de `Storage` (`saveExpense`, `deleteExpense`, `saveDebt`…) devuelven `true`/`false` según si Supabase confirmó. **Quien las llama TIENE que revertir el cambio local cuando devuelvan `false`.** Antes no se hacía y la app mostraba movimientos que en realidad no se habían guardado: al recargar desaparecían. Si se añade una operación nueva, seguir el mismo patrón.
-- **Antiduplicados al pegar:** `marcarDuplicados()` compara fecha + importe **al céntimo** (tolerancia 0,005) y cuenta las repeticiones dentro del propio lote. Así, si un día hubo tres cafés de 0,50 € y solo uno está guardado, marca uno como duplicado y deja entrar los otros dos. La versión vieja usaba una tolerancia de 0,02 € (daba 4,99 y 5,00 por iguales) y marcaba como duplicado cualquier coincidencia.
+- **Antiduplicados al importar:** ver «Importar extractos desde la app». Compara **al céntimo** (tolerancia 0,005) y cuenta repeticiones dentro del lote: si hubo tres cafés de 0,50 € y solo uno está guardado, deja entrar los otros dos.
+
+### Pruebas
+- `tests/index.html` — **46 tests** del `Importador` (fechas, importes, conceptos, clasificación, CSV de ING NL / español / inglés / app, PDF, duplicados, traspasos, anulaciones). Lee el bloque `importador` del propio `index.html`.
+- `tests/app.html` — abre la app entera con un **Supabase falso** en memoria (1.500 movimientos, para probar la paginación; `window.__fallarGuardado = true` simula fallos). No toca datos reales.
+- Se abren con un servidor local: `python -m http.server 8765` en la carpeta (está en `.claude/launch.json`) y `http://localhost:8765/tests/`. Con doble clic no funcionan.
+
+## Equipo y hoja de ruta (desde el 1 dic 2026)
+Alberto quiere tratar la app como un producto profesional; la **Play Store es una meta futura**, no actual. Plan completo en el historial (1 dic 2026). Roles que se "ponen" en cada cambio: Producto, UX, Frontend, Datos/backend, QA, Seguridad y privacidad, Accesibilidad, Lanzamiento.
+- ✅ **Fase A — Cimientos** (paginación, sesión, importes negativos, fechas no ISO, guardado por tandas).
+- ✅ **Fase B — Importar fácil** (todo lo de «Importar extractos desde la app»). Falta: perfiles por banco cuando lleguen las muestras, y crear la tabla `reglas`.
+- ⏳ **Fase C — Robustez y seguridad:** escapar emojis/colores/ids de categoría al pintarlos (hoy van sin escapar en varias vistas), fijar versión + `integrity` de `supabase-js` (hoy `@2` sin fijar), Content-Security-Policy, exportar también deudas/fijos/presupuestos/categorías, avisar si fallan las cargas de fijos/presupuestos/categorías/perfil, modo sin conexión (hoy sin red la app ni arranca porque `supabase-js` no se cachea), pasar a ingreso pierde la categoría, liquidar deuda pone el importe a 0.
+- ⏳ **Fase D — Bienvenida y pulido:** bienvenida de 3 pasos, nombres de categoría neutros para usuarios nuevos (guardando los de Alberto en `categorias` para que no note nada), accesibilidad (diálogo con Escape y foco, `aria-label`, pestañas, etiquetas), que no parpadee el login.
+- 💤 **Fase E — Tienda (futuro):** política de privacidad, borrar cuenta desde la app (obligatorio en Play Store; `gastos`/`deudas` no tienen FK a `auth.users`), iconos maskable en índigo (los actuales son de la paleta verde vieja), `id`/capturas en el manifest, dominio propio (GitHub Pages en subcarpeta no admite `assetlinks.json`), plan de pago de Supabase y SMTP propio, idiomas/moneda, empaquetado TWA. IA en servidor para bancos raros.
 
 ## Reglas de clasificación de movimientos bancarios
 Cuando se procesan extractos del banco (Santander de Alberto, u otros bancos de sus amigos):
@@ -336,3 +376,10 @@ Cuatro funciones nuevas. Ninguna toca el flujo de importar extractos, que sigue 
 
 ### 5 nov 2026
 - **Registro desde la app** (opción A, caché `v18`). Ver «Crear cuenta desde la app». También el login avisa con un mensaje propio si falta confirmar el email.
+
+### 1 dic 2026 — «app profesional», Fases A y B (caché `v19`)
+- Alberto pidió organizar la app como un producto profesional, con la Play Store como meta futura. Se hizo una auditoría completa y la hoja de ruta (sección «Equipo y hoja de ruta»).
+- **Problema que lo motivó:** su novia, para meter meses de gastos, tenía que pasar el PDF del banco por ChatGPT, convertirlo al formato de la app y pegarlo.
+- **Decisiones de Alberto:** lector de PDF **gratis en el dispositivo** (sin IA por ahora); si algún día hay IA, puede ser un modelo actual de Claude; prioridad nº 1 importar fácil; Play Store a futuro; bancos a cubrir: Santander, Trade Republic, un banco español grande y uno holandés (muestras «más adelante»).
+- **Hecho:** botón 📥 Importar extracto (PDF/CSV/texto, varios ficheros a la vez), clasificación automática con aprendizaje del historial y reglas, revisión con filtros, duplicados seguros/posibles, traspasos y anulaciones, instrucciones copiables para la IA de cada uno, carga paginada (límite de 1.000 filas de Supabase), arreglos de `parsePasted` (un importe negativo se convertía en 2026; fechas no ISO pasaban a hoy), CSV exportado protegido contra fórmulas de Excel, pruebas en `tests/`.
+- **Tabla `reglas` pendiente de crear** (el conector de Supabase no tenía permiso): SQL en `supabase/reglas.sql`.

@@ -416,22 +416,55 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
 .spinner-sm { width: 13px; height: 13px; border: 2px solid rgba(79,70,229,.25); border-top-color: var(--primary); border-radius: 50%; animation: spin .7s linear infinite; }
 .cat-hint { background: var(--accent-soft); border-radius: 12px; padding: 11px 13px; font-size: 12.5px; color: var(--primary-ink); line-height: 1.45; margin-bottom: 12px; }
 
-.rev-row { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; position: relative; }
-.rev-row.unclear { border-color: var(--accent); background: var(--warn-soft); }
-.rev-row.dup { opacity: .55; border-color: var(--line); background: var(--bg2); }
-.rev-row.dup input, .rev-row.dup select { background: var(--bg2) !important; color: var(--muted); }
-.dup-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--line); border-radius: 6px; padding: 2px 8px; margin-bottom: 6px; letter-spacing: .02em; }
-.dup-section-head { font-size: 12px; color: var(--muted); margin: 14px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; }
-.dup-toggle { background: none; border: none; color: var(--primary); font-family: 'Hanken Grotesk'; font-weight: 600; font-size: 12px; cursor: pointer; padding: 0; }
-.force-add-btn { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-family: 'Hanken Grotesk'; font-weight: 600; color: var(--muted); cursor: pointer; margin-top: 6px; }
-.rev-row .rev-top { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-.rev-row .rev-concept { flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-family: 'Hanken Grotesk'; font-size: 13.5px; outline: none; background: var(--bg); }
-.rev-row .rev-amt { width: 92px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-family: 'Hanken Grotesk'; font-weight: 600; font-size: 13.5px; outline: none; text-align: right; background: var(--bg); }
-.rev-row .rev-line2 { display: flex; gap: 8px; align-items: center; }
-.rev-row select { flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-family: 'Hanken Grotesk'; font-size: 13px; background: var(--bg); outline: none; -webkit-appearance: none; appearance: none; }
-.rev-row .rev-date { width: 130px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 8px; font-family: 'Hanken Grotesk'; font-size: 12.5px; background: var(--bg); outline: none; }
-.rev-row .rev-del { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 13px; cursor: pointer; box-shadow: var(--shadow-sm); }
-.rev-flag { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+/* Importar extracto */
+.imp-drop { display: flex; align-items: center; gap: 14px; border: 2px dashed var(--primary-border); background: var(--primary-tint); border-radius: 16px; padding: 18px; cursor: pointer; color: var(--primary-ink); font-size: 14.5px; line-height: 1.35; }
+.imp-drop small { color: var(--muted); font-size: 12px; }
+.imp-drop:focus-within, .imp-drop:active { border-color: var(--primary); }
+.imp-ic { font-size: 28px; }
+.imp-file { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.imp-fn { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.imp-file select { max-width: 45%; border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; font-family: 'Hanken Grotesk'; font-size: 12.5px; background: var(--bg); color: var(--ink); }
+.imp-x { width: 30px; height: 30px; flex-shrink: 0; border: none; background: var(--expense-soft); color: var(--danger); border-radius: 9px; font-size: 15px; cursor: pointer; }
+.imp-mas { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.imp-mas summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--primary); }
+.imp-ia { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+/* Revisión de movimientos importados */
+.rv-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
+.rv-chip { flex-shrink: 0; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-family: 'Hanken Grotesk'; font-size: 12.5px; cursor: pointer; }
+.rv-chip.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-ink); }
+.rv-avisos { background: var(--warn-soft); color: var(--warn-ink); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; margin-bottom: 12px; }
+.rv { display: flex; gap: 10px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 9px; }
+.rv.rv-warn { border-color: var(--accent); background: var(--warn-soft); }
+.rv.rv-off { opacity: .6; background: var(--bg2); }
+.rv-chk { display: flex; align-items: flex-start; padding-top: 6px; cursor: pointer; }
+.rv-chk input { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+.rv-body { flex: 1; min-width: 0; }
+.rv-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.rv-tag { font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; background: var(--bg3); color: var(--muted); }
+.rv-tag.rv-posible, .rv-tag.rv-sincat { background: var(--warn-soft); color: var(--warn-ink); }
+.rv-tag.rv-traspaso, .rv-tag.rv-anulacion { background: var(--primary-soft); color: var(--primary-ink); }
+.rv-tag.rv-auto { background: var(--income-soft); color: var(--income-ink); }
+.rv-l1, .rv-l2 { display: flex; gap: 6px; align-items: center; }
+.rv-l2 { flex-wrap: wrap; }
+.rv-l1 { margin-bottom: 6px; }
+.rv input:not([type=checkbox]), .rv select { border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px; font-family: 'Hanken Grotesk'; font-size: 13px; background: var(--bg); color: var(--ink); min-width: 0; }
+.rv input:focus, .rv select:focus { border-color: var(--primary); outline: none; }
+.rv-note { flex: 1; }
+.rv-amt { width: 84px; text-align: right; font-weight: 600; }
+.rv-kind { width: 32px; height: 34px; flex-shrink: 0; border-radius: 9px; border: none; font-size: 18px; font-weight: 700; cursor: pointer; }
+.rv-kind.gasto { background: var(--expense-soft); color: var(--expense-ink); }
+.rv-kind.ingreso { background: var(--income-soft); color: var(--income-ink); }
+.rv-l2 select[data-f="cat"], .rv-ing { flex: 1 1 100%; }
+.rv-ing { font-size: 12.5px; color: var(--income-ink); padding: 2px 2px 0; }
+.rv-date { flex: 1 1 120px; }
+.rv-cta { flex: 1 1 120px; }
+.rv-banco { font-size: 11px; color: var(--faint); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.rv-sug[hidden] { display: none; }
+.rv-sugbtn { border: 1px solid var(--primary-border); background: var(--primary-tint); color: var(--primary-ink); border-radius: 8px; padding: 5px 9px; font-family: 'Hanken Grotesk'; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.rv-vacio { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
+.rv-actions { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); background: var(--bg); padding: 12px 0 calc(8px + env(safe-area-inset-bottom)); margin-bottom: calc(-20px - env(safe-area-inset-bottom)); }
+.rv-actions .btn:disabled { opacity: .5; }
 .rev-count { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
 
 .toast {
@@ -645,7 +678,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
 
     <div class="foot">
       <div class="foot-actions">
-        <button id="pasteBtn" class="foot-link"><span class="ic">📋</span><span>Pegar movimientos</span><span class="ch">›</span></button>
+        <button id="pasteBtn" class="foot-link"><span class="ic">📥</span><span>Importar extracto</span><span class="ch">›</span></button>
         <button id="fijosBtn" class="foot-link"><span class="ic">📌</span><span>Mis gastos fijos</span><span class="ch">›</span></button>
         <button id="presupBtn" class="foot-link"><span class="ic">🎯</span><span>Presupuestos</span><span class="ch">›</span></button>
         <button id="catsBtn" class="foot-link"><span class="ic">🏷️</span><span>Categorías</span><span class="ch">›</span></button>
@@ -664,6 +697,564 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
 
   <div class="toast" id="toast"></div>
 </div>
+<script id="importador">
+// =====================================================================
+// IMPORTADOR — lee extractos del banco (CSV, PDF o texto pegado) y los
+// convierte en movimientos de la app. Son funciones "puras": no tocan
+// Supabase ni la pantalla, así se pueden probar solas (ver tests/index.html,
+// que extrae este bloque del propio index.html).
+// =====================================================================
+var Importador = (function () {
+  "use strict";
+
+  function sinAcentos(t) {
+    return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) {
+    if (y < 100) y += 2000;
+    if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1990 || y > 2100) return null;
+    var f = new Date(y, m - 1, d);
+    if (f.getMonth() !== m - 1) return null;          // 31 de junio, etc.
+    return y + "-" + pad2(m) + "-" + pad2(d);
+  }
+
+  // ---------- Fechas ----------
+  // Meses en español, inglés, holandés y alemán (las 3 primeras letras bastan).
+  var MESES = { ene: 1, jan: 1, feb: 2, mar: 3, mrt: 3, mae: 3, abr: 4, apr: 4, may: 5, mei: 5, mai: 5,
+    jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, okt: 10, nov: 11, dic: 12, dec: 12, dez: 12 };
+
+  // Devuelve "aaaa-mm-dd" o null. opts.orden = "dmy" (por defecto) o "mdy";
+  // opts.anio = año a usar cuando la fecha no lo trae ("04 JUN").
+  function leerFecha(txt, opts) {
+    opts = opts || {};
+    var s = sinAcentos(txt).replace(/\s+/g, " ");
+    if (!s) return null;
+    var m;
+    if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?![\d])/))) return iso(+m[1], +m[2], +m[3]);
+    if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return iso(+m[1], +m[2], +m[3]);   // 20260604 (ING NL)
+    if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?![\d])/))) {
+      return opts.orden === "mdy" ? iso(+m[3], +m[1], +m[2]) : iso(+m[3], +m[2], +m[1]);
+    }
+    if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})(?![\d\/.-])/)) && opts.anio) {
+      return opts.orden === "mdy" ? iso(opts.anio, +m[1], +m[2]) : iso(opts.anio, +m[2], +m[1]);
+    }
+    if ((m = s.match(/^(\d{1,2})[\s.\-]*([a-z]{3})[a-z]*\.?[\s.\-]*(\d{4}|\d{2}(?![\d:]))?/))) {
+      var mes = MESES[m[2]];
+      var anio = m[3] ? +m[3] : opts.anio;
+      if (mes && anio) return iso(anio, mes, +m[1]);
+    }
+    return null;
+  }
+
+  // Busca una fecha al principio de la línea y devuelve { fecha, resto }.
+  // Si justo detrás viene otra fecha (fecha valor), también la quita.
+  var RE_FECHA_INICIO = /^\s*(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}|\d{1,2}[-\/.]\d{1,2}(?![\d\/.-])|\d{1,2}[\s.\-]*[A-Za-zÁÉÍÓÚáéíóú]{3,}\.?(?:[\s.\-]*\d{4})?)(?=\s|$)/;
+  function fechaAlInicio(linea, opts) {
+    var m = linea.match(RE_FECHA_INICIO);
+    if (!m) return null;
+    var f = leerFecha(m[1], opts);
+    if (!f) return null;
+    var resto = linea.slice(m[0].length);
+    var m2 = resto.match(RE_FECHA_INICIO);
+    if (m2 && leerFecha(m2[1], opts)) resto = resto.slice(m2[0].length);
+    return { fecha: f, resto: resto.trim() };
+  }
+
+  // ---------- Importes ----------
+  // Devuelve un número con signo, o NaN. Entiende "-23,40", "23,40-", "(23,40)",
+  // "1.234,56", "1,234.56", "€ 12", "12 EUR", "+5".
+  function leerImporte(txt) {
+    if (txt == null) return NaN;
+    var s = String(txt).trim().replace(/−/g, "-").replace(/(eur|€|\$|£)/gi, "").replace(/[\s  ']/g, "");
+    if (!s) return NaN;
+    var neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (/-$/.test(s)) { neg = true; s = s.slice(0, -1); }
+    if (/^[-+]/.test(s)) { neg = s.charAt(0) === "-"; s = s.slice(1); }
+    if (!/^\d[\d.,]*$/.test(s)) return NaN;
+    var ultC = s.lastIndexOf(","), ultP = s.lastIndexOf(".");
+    var dec = "";
+    if (ultC > -1 && ultP > -1) dec = ultC > ultP ? "," : ".";
+    else if (ultC > -1 || ultP > -1) {
+      var sepr = ultC > -1 ? "," : ".";
+      var partes = s.split(sepr);
+      var tras = partes[partes.length - 1];
+      // Un solo separador seguido de 1-2 cifras es decimal ("12,5", "3.50").
+      // Seguido de exactamente 3 cifras es de miles ("1.234", "1,234").
+      if (partes.length === 2 && tras.length !== 3) dec = sepr;
+      else if (partes.length > 2 || tras.length === 3) dec = "";
+      else dec = sepr;
+    }
+    var entero = s, decimales = "";
+    if (dec) { entero = s.slice(0, s.lastIndexOf(dec)); decimales = s.slice(s.lastIndexOf(dec) + 1); }
+    entero = entero.replace(/[.,]/g, "");
+    if (!/^\d+$/.test(entero) || !/^\d*$/.test(decimales)) return NaN;
+    var n = parseFloat(entero + (decimales ? "." + decimales : ""));
+    return neg ? -n : n;
+  }
+
+  // ---------- Conceptos ----------
+  // Quita lo que pone el banco y no ayuda a saber de qué es el gasto.
+  var PREFIJOS_BANCO = [
+    /^compra (con )?tarj(eta|\.)?( de (credito|debito))?( \d{4}[x*]*\d*)?( en)?\s*/,
+    /^compra en\s+/, /^pago (con )?(movil|tarjeta|bizum)( en)?\s*/, /^pago en\s+/,
+    /^(recibo|adeudo|cargo)( domiciliado| sepa| recibo)?\s*/, /^transaccion con tarjeta\s*/,
+    /^kartenzahlung\s*/, /^bea,? (betaalpas|apple pay|google pay)?\s*/, /^betaalautomaat\s*/,
+    /^card transaction\s*/, /^(apple|google) pay\s*/
+  ];
+  function limpiarConcepto(txt) {
+    var s = String(txt == null ? "" : txt).replace(/\s+/g, " ").trim();
+    // Prefijo de pasarela antes del asterisco: el comercio real va DETRÁS (CCV*BAR LOLA).
+    var m = s.match(/^[A-Za-z0-9 .]{2,12}\*\s*(.+)$/);
+    if (m) s = m[1];
+    var bajo = sinAcentos(s);
+    for (var i = 0; i < PREFIJOS_BANCO.length; i++) {
+      var p = bajo.match(PREFIJOS_BANCO[i]);
+      if (p && p[0].length < s.length) { s = s.slice(p[0].length); bajo = bajo.slice(p[0].length); }
+    }
+    s = s.replace(/\b\d{4}[x*]{4,}\d{0,4}\b/gi, "")          // número de tarjeta enmascarado
+         .replace(/\b(tarj(eta)?|card|pas)\.?\s*[x*\d]{4,}\b/gi, "")
+         .replace(/\b\d{9,}\b/g, "")                           // referencias largas
+         .replace(/\s+/g, " ").replace(/^[\s,;:\-*]+|[\s,;:\-*]+$/g, "");
+    return s;
+  }
+
+  // Huella del concepto para reconocer el mismo comercio otra vez:
+  // "CCV*Albert Heijn 1234 Aalsmeer" -> "albert heijn aalsmeer".
+  function claveConcepto(txt) {
+    return sinAcentos(limpiarConcepto(txt)).replace(/[^a-z ]+/g, " ")
+      .split(" ").filter(function (w) { return w.length > 1; }).join(" ");
+  }
+
+  // ---------- Clasificación automática ----------
+  // Diccionario de comercios corrientes. Solo comercios públicos y genéricos;
+  // las costumbres de cada uno las aprende la app de su propio historial.
+  var DICCIONARIO = {
+    super: ["mercadona", "lidl", "aldi", "carrefour", "supermercado", "consum", "eroski", "alcampo", "hipercor", "el corte ingles supermercado",
+      "caprabo", "bonpreu", "condis", "ahorramas", "albert heijn", "ah to go", "jumbo", "dirk", "vomar", "hoogvliet", "plus supermarkt",
+      "spar", "ekoplaza", "picnic", "coop", "deen", "nettorama", "rewe", "edeka", "tesco", "sainsbury", "dia supermercado"],
+    comer: ["mcdonald", "burger king", "kfc", "telepizza", "domino", "starbucks", "glovo", "just eat", "thuisbezorgd", "uber eats", "deliveroo",
+      "five guys", "subway", "restaurante", "restaurant", "cafeteria", "bar ", "taberna", "cerveceria", "pizzeria", "foodora", "too good to go", "febo", "new york pizza"],
+    transporte: ["ovpay", "nlov", "ns reizen", "ns groep", "gvb", "ret rotterdam", "htm", "arriva", "connexxion", "qbuzz", "keolis", "metro de", "emt",
+      "tmb", "renfe cercanias", "cabify", "bolt", "bicing", "swapfiets", "ov chipkaart", "ov-chipkaart", "tranvia", "valenbisi", "metrovalencia", "lime", "tier", "uber"],
+    coche: ["shell", "repsol", "cepsa", "galp", "esso", "tinq", "tango", "totalenergies", "gasolinera", "estacion de servicio", "itv", "parking",
+      "aparcamiento", "peaje", "autopista", "q-park", "qpark", "taller", "norauto", "feu vert", "midas", "bp "],
+    suscripciones: ["netflix", "spotify", "hbo", "disney plus", "disney+", "amazon prime", "prime video", "youtube premium", "apple.com bill", "icloud",
+      "basic-fit", "basic fit", "google play", "chatgpt", "openai", "dazn", "movistar plus", "filmin", "audible", "kindle unlimited", "patreon", "claude.ai", "anthropic"],
+    telefono: ["vodafone", "movistar", "orange", "yoigo", "simyo", "digi mobil", "lowi", "pepephone", "masmovil", "odido", "kpn", "t-mobile",
+      "lebara", "lycamobile", "ziggo", "o2 ", "finetwork"],
+    salud: ["farmacia", "apotheek", "clinica", "dentista", "tandarts", "huisarts", "hospital", "fisioterapia", "optica", "opticien", "zilveren kruis",
+      "sanitas", "adeslas", "dkv", "asisa", "menzis", "vgz", "ohra"],
+    ropa: ["zara", "h&m", "hm ", "primark", "pull&bear", "pull and bear", "bershka", "mango", "uniqlo", "c&a", "zalando", "shein", "kiabi",
+      "stradivarius", "massimo dutti", "lefties", "springfield", "jack & jones", "only ", "we fashion", "nike", "adidas"],
+    viajes: ["ryanair", "vueling", "iberia", "transavia", "klm", "easyjet", "booking.com", "airbnb", "hotel", "hostel", "air europa", "lufthansa",
+      "renfe viajeros", "ouigo", "iryo", "flixbus", "blablacar", "schiphol"],
+    peluqueria: ["peluqueria", "barberia", "barber", "kapper", "kapsalon", "salon de belleza"],
+    suministros: ["iberdrola", "naturgy", "vattenfall", "eneco", "essent", "vitens", "waternet", "action", "ikea", "hema", "leroy merlin", "bauhaus",
+      "gamma", "praxis", "karwei", "blokker", "bricomart", "aki ", "kruidvat", "etos", "druni", "primor"],
+    vivienda: ["alquiler", "huur", "comunidad de propietarios", "ibi "],
+    tramites: ["tgss", "seguridad social", "belastingdienst", "gemeente", "dgt", "agencia tributaria", "aeat", "notaria", "registro civil", "cjib"],
+    ocio: ["cine", "cinesa", "yelmo", "pathe", "kinepolis", "ticketmaster", "eventbrite", "steam", "playstation", "nintendo", "xbox", "museo", "museum",
+      "concierto", "entradas", "teatro", "bowling"],
+    estudios: ["udemy", "coursera", "universidad", "academia", "duolingo", "domestika", "libreria", "casa del libro", "bruna", "boekhandel"]
+  };
+
+  // ¿Aparece el patrón como palabra completa? ("bar" no debe saltar en "barcelona")
+  function buscarPalabra(textoNorm, patron) {
+    var p = sinAcentos(patron).trim();
+    if (!p) return false;
+    var re = new RegExp("(^|[^a-z0-9])" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])");
+    return re.test(textoNorm);
+  }
+
+  // Índice del historial del usuario: qué categoría suele poner a cada comercio.
+  function construirIndice(movimientos) {
+    var dos = {}, uno = {};
+    (movimientos || []).forEach(function (e) {
+      if ((e.kind || "gasto") !== "gasto" || !e.categoryId || e.categoryId === "sin_clasificar") return;
+      var pal = claveConcepto(e.note).split(" ").filter(Boolean);
+      if (!pal.length) return;
+      var k2 = pal.slice(0, 2).join(" "), k1 = pal[0];
+      dos[k2] = dos[k2] || {}; dos[k2][e.categoryId] = (dos[k2][e.categoryId] || 0) + 1;
+      uno[k1] = uno[k1] || {}; uno[k1][e.categoryId] = (uno[k1][e.categoryId] || 0) + 1;
+    });
+    return { dos: dos, uno: uno };
+  }
+  function masVotada(cuentas) {
+    var mejor = null, total = 0;
+    Object.keys(cuentas).forEach(function (c) { total += cuentas[c]; if (!mejor || cuentas[c] > cuentas[mejor]) mejor = c; });
+    return mejor ? { cat: mejor, votos: cuentas[mejor], total: total } : null;
+  }
+
+  // Elige categoría para un gasto. ctx = { reglas:[{patron,categoryId}], indice, existe(catId) }
+  // Devuelve { categoryId, origen } con origen "regla" | "historial" | "diccionario" | null.
+  function clasificar(concepto, ctx) {
+    ctx = ctx || {};
+    var existe = ctx.existe || function () { return true; };
+    var norm = sinAcentos(limpiarConcepto(concepto));
+    if (!norm) return { categoryId: "sin_clasificar", origen: null };
+    // 1. Reglas del usuario (la más larga gana: es la más concreta)
+    var reglas = (ctx.reglas || []).slice().sort(function (a, b) { return b.patron.length - a.patron.length; });
+    for (var i = 0; i < reglas.length; i++) {
+      if (existe(reglas[i].categoryId) && norm.indexOf(sinAcentos(reglas[i].patron)) > -1) return { categoryId: reglas[i].categoryId, origen: "regla" };
+    }
+    // 2. Lo que el usuario puso otras veces al mismo comercio
+    if (ctx.indice) {
+      var pal = claveConcepto(concepto).split(" ").filter(Boolean);
+      if (pal.length) {
+        var v2 = ctx.indice.dos[pal.slice(0, 2).join(" ")];
+        var r2 = v2 && masVotada(v2);
+        if (r2 && existe(r2.cat)) return { categoryId: r2.cat, origen: "historial" };
+        var v1 = pal[0].length >= 4 && ctx.indice.uno[pal[0]];
+        var r1 = v1 && masVotada(v1);
+        if (r1 && r1.votos >= 2 && r1.votos / r1.total >= 0.7 && existe(r1.cat)) return { categoryId: r1.cat, origen: "historial" };
+      }
+    }
+    // 3. Diccionario de comercios conocidos ("uber eats" se mira antes que "uber")
+    var mejor = null;
+    Object.keys(DICCIONARIO).forEach(function (cat) {
+      DICCIONARIO[cat].forEach(function (p) {
+        if ((!mejor || p.length > mejor.p.length) && buscarPalabra(norm, p)) mejor = { cat: cat, p: p };
+      });
+    });
+    if (mejor && existe(mejor.cat)) return { categoryId: mejor.cat, origen: "diccionario" };
+    return { categoryId: "sin_clasificar", origen: null };
+  }
+
+  // Palabras que indican que una línea con importe sin signo es una entrada de dinero.
+  var RE_INGRESO = /\b(abono|ingreso|nomina|transferencia (recibida|a su favor)|devolucion|reembolso|bij|gutschrift|salary|salaris|refund|bizum recibido)\b/;
+
+  // ---------- CSV ----------
+  function detectarSeparador(texto) {
+    var lineas = texto.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 15);
+    var mejor = ",", mejorPuntos = -1;
+    [";", "\t", ",", "|"].forEach(function (sep) {
+      var cuentas = lineas.map(function (l) { return partirCSV(l, sep)[0].length; });
+      var moda = {}, max = 0;
+      cuentas.forEach(function (c) { if (c > 1) { moda[c] = (moda[c] || 0) + 1; if (moda[c] > max) max = moda[c]; } });
+      // Gana el separador que da el mismo número de columnas en más líneas
+      var puntos = max * 10 + (Object.keys(moda).length ? +Object.keys(moda).sort(function (a, b) { return moda[b] - moda[a]; })[0] : 0) / 100;
+      if (puntos > mejorPuntos) { mejorPuntos = puntos; mejor = sep; }
+    });
+    return mejor;
+  }
+
+  function partirCSV(texto, sep) {
+    var filas = [], fila = [], campo = "", enComillas = false;
+    for (var i = 0; i < texto.length; i++) {
+      var ch = texto.charAt(i);
+      if (enComillas) {
+        if (ch === '"') {
+          if (texto.charAt(i + 1) === '"') { campo += '"'; i++; }
+          else enComillas = false;
+        } else campo += ch;
+      } else if (ch === '"' && campo.trim() === "") { enComillas = true; campo = ""; }
+      else if (ch === sep) { fila.push(campo.trim()); campo = ""; }
+      else if (ch === "\n") { fila.push(campo.trim()); filas.push(fila); fila = []; campo = ""; }
+      else if (ch !== "\r") { campo += ch; }
+    }
+    if (campo !== "" || fila.length) { fila.push(campo.trim()); filas.push(fila); }
+    return filas.filter(function (f) { return f.some(function (c) { return c !== ""; }); });
+  }
+
+  function normCab(h) { return sinAcentos(h).replace(/[^a-z0-9]/g, ""); }
+
+  // Nombres de columna habituales en bancos de España, Países Bajos, Alemania y en inglés.
+  var SINONIMOS = {
+    fecha: ["fecha", "fechaoperacion", "fechadeoperacion", "fechaoper", "fechamovimiento", "date", "datum", "transactiondate", "boekingsdatum",
+      "buchungstag", "buchungsdatum", "bookingdate", "fechacontable", "fechavalor", "valutadatum", "valuedate", "fvalor", "datumtransactie", "rentedatum", "dia"],
+    importe: ["importeeur", "importe", "importeen", "cantidad", "amount", "bedrag", "bedrageur", "betrag", "betrageur", "monto", "importeoperacion", "transactionamount", "value", "amounteur"],
+    cargo: ["cargo", "cargos", "debe", "debit", "debito", "uitgaven", "soll", "salida", "salidas", "paidout", "withdrawal", "withdrawals", "gasto", "gastos"],
+    abono: ["abono", "abonos", "haber", "credit", "credito", "inkomsten", "haben", "entrada", "entradas", "paidin", "deposit", "deposits", "ingresos"],
+    signo: ["afbij", "debitcredit", "creditdebit", "dc", "cd", "sollhaben", "debitocredito"],
+    concepto: ["concepto", "naamomschrijving", "omschrijving", "description", "descripcion", "beschreibung", "detalle", "movimiento", "conceptocomun",
+      "beneficiario", "payee", "name", "naam", "merchant", "comercio", "tegenpartij", "counterparty", "empfanger", "auftraggeberempfanger", "texto", "details", "narrative"],
+    extra: ["mededelingen", "verwendungszweck", "referencia", "reference", "observaciones", "conceptoampliado", "masdatos", "notes", "memo"],
+    tipomov: ["tipomov"], categoriaid: ["categoriaid"], categoria: ["categoria", "category"], cuenta: ["cuenta"],
+    reembolsable: ["reembolsable"], reembolsado: ["reembolsado"]
+  };
+  function buscarCol(cab, lista) {
+    for (var i = 0; i < lista.length; i++) { var k = cab.indexOf(lista[i]); if (k > -1) return k; }
+    // coincidencia parcial ("Importe (EUR)" -> "importeeur" ya entra; "Fecha operación" -> "fechaoperacion")
+    for (var j = 0; j < lista.length; j++) {
+      if (lista[j].length < 5) continue;
+      for (var c = 0; c < cab.length; c++) if (cab[c].indexOf(lista[j]) === 0) return c;
+    }
+    return -1;
+  }
+
+  // Huella de una cabecera, para recordar cómo se leyó ese banco la vez anterior.
+  function huellaCabecera(cab) { return cab.map(normCab).join("|"); }
+
+  // Analiza el CSV: separador, fila de cabecera y columnas. Devuelve
+  // { filas, cab, iCab, mapa, faltan } — si faltan fecha o importe, la app
+  // pregunta al usuario qué columna es cada cosa.
+  function analizarCSV(texto, plantillas) {
+    if (texto.charCodeAt(0) === 0xFEFF) texto = texto.slice(1);
+    var sep = detectarSeparador(texto);
+    var filas = partirCSV(texto, sep);
+    if (filas.length < 2) return null;
+    // Algunos bancos ponen antes unas líneas con datos de la cuenta: se busca
+    // la primera fila que parece una cabecera de verdad.
+    var iCab = 0;
+    for (var i = 0; i < Math.min(filas.length, 30); i++) {
+      var c = filas[i].map(normCab);
+      if (buscarCol(c, SINONIMOS.fecha) > -1 && (buscarCol(c, SINONIMOS.importe) > -1 || buscarCol(c, SINONIMOS.cargo) > -1)) { iCab = i; break; }
+    }
+    var cab = filas[iCab];
+    var huella = huellaCabecera(cab);
+    var mapa;
+    if (plantillas && plantillas[huella]) mapa = plantillas[huella];
+    else {
+      var n = cab.map(normCab);
+      mapa = {};
+      Object.keys(SINONIMOS).forEach(function (k) { mapa[k] = buscarCol(n, SINONIMOS[k]); });
+      if (mapa.extra === mapa.concepto) mapa.extra = -1;
+    }
+    var faltan = mapa.fecha < 0 || (mapa.importe < 0 && mapa.cargo < 0 && mapa.abono < 0);
+    return { filas: filas.slice(iCab + 1), cab: cab, huella: huella, mapa: mapa, faltan: faltan, sep: sep };
+  }
+
+  // Convierte las filas en movimientos usando el mapa de columnas.
+  function movimientosDesdeCSV(an, opts) {
+    opts = opts || {};
+    var m = an.mapa, filas = an.filas;
+    // ¿Las fechas van día/mes o mes/día? Se mira si alguna parte pasa de 12.
+    var orden = "dmy";
+    filas.slice(0, 200).forEach(function (f) {
+      var x = String(f[m.fecha] || "").match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-]\d{2,4}/);
+      if (x && +x[2] > 12) orden = "mdy";
+    });
+    var hayNegativos = filas.some(function (f) { return m.importe > -1 && leerImporte(f[m.importe]) < 0; });
+    var out = [], ignoradas = 0;
+    filas.forEach(function (f) {
+      var fecha = leerFecha(f[m.fecha], { orden: orden, anio: opts.anio });
+      var imp = NaN, kind = null;
+      if (m.importe > -1) imp = leerImporte(f[m.importe]);
+      if ((isNaN(imp) || imp === 0) && (m.cargo > -1 || m.abono > -1)) {
+        var cg = m.cargo > -1 ? leerImporte(f[m.cargo]) : NaN, ab = m.abono > -1 ? leerImporte(f[m.abono]) : NaN;
+        if (!isNaN(cg) && cg !== 0) { imp = -Math.abs(cg); }
+        else if (!isNaN(ab) && ab !== 0) { imp = Math.abs(ab); }
+      }
+      if (!fecha || isNaN(imp) || imp === 0) { ignoradas++; return; }
+      var nota = m.concepto > -1 ? (f[m.concepto] || "") : "";
+      if (m.extra > -1 && f[m.extra] && !nota.trim()) nota = f[m.extra];
+      if (m.tipomov > -1 && f[m.tipomov]) kind = sinAcentos(f[m.tipomov]) === "ingreso" ? "ingreso" : "gasto";
+      else if (m.signo > -1 && f[m.signo]) {
+        var sg = sinAcentos(f[m.signo]);
+        kind = /^(bij|credit|c|haben|h|abono|ingreso|cr)$/.test(sg) ? "ingreso" : "gasto";
+      }
+      else if (hayNegativos || m.cargo > -1 || m.abono > -1) kind = imp < 0 ? "gasto" : "ingreso";
+      else kind = RE_INGRESO.test(sinAcentos(nota)) ? "ingreso" : "gasto";
+      var catId = null;
+      if (m.categoriaid > -1 && f[m.categoriaid]) catId = String(f[m.categoriaid]).trim();
+      var item = {
+        amount: Math.round(Math.abs(imp) * 100) / 100, date: fecha, kind: kind,
+        note: m.tipomov > -1 ? String(nota).trim() : limpiarConcepto(nota),
+        notaBanco: String(nota).trim(),
+        categoryId: catId, categoriaNombre: m.categoria > -1 ? (f[m.categoria] || "") : "",
+        cuenta: m.cuenta > -1 ? (f[m.cuenta] || "").trim() : "",
+        reembolsable: m.reembolsable > -1 && sinAcentos(f[m.reembolsable]) === "si",
+        reembolsado: m.reembolsado > -1 && sinAcentos(f[m.reembolsado]) === "si"
+      };
+      out.push(item);
+    });
+    return { lista: out, ignoradas: ignoradas };
+  }
+
+  // ---------- Texto de extractos (PDF o pegado) ----------
+  var RE_IMPORTE = /(?:^|\s)([-+−]?\s?(?:€\s?)?\(?\d{1,3}(?:[.\s ]\d{3})*,\d{2}\)?-?|[-+−]?\s?(?:€\s?)?\(?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?|[-+−]?\s?(?:€\s?)?\d+[.,]\d{2}-?)(?:\s?(?:€|eur|EUR))?(?=\s|$)/g;
+  var RE_RUIDO = /^(saldo|saldo anterior|saldo final|saldo inicial|total|totales|suma|pagina|page|opening balance|closing balance|beginsaldo|eindsaldo|nuevo saldo|kontostand|fecha|date|datum|movimientos|extracto|iban|bic|titular)\b/;
+
+  // Recibe líneas de texto y saca los movimientos. Pensado para extractos en PDF
+  // y para listados copiados de la web del banco.
+  function movimientosDesdeLineas(lineas, opts) {
+    opts = opts || {};
+    var anio = opts.anio;
+    if (!anio) {
+      var todo = lineas.join(" ");
+      var y = todo.match(/\b(20[2-3]\d)\b/);
+      if (y) anio = +y[1];
+    }
+    var orden = "dmy";
+    var movs = [], ultimo = null, continuaciones = 0;
+    lineas.forEach(function (linea) {
+      var l = String(linea).replace(/\s+/g, " ").trim();
+      if (!l) return;
+      var fa = fechaAlInicio(l, { orden: orden, anio: anio });
+      if (!fa) {
+        // Línea sin fecha: puede ser la segunda línea del concepto anterior
+        if (ultimo && continuaciones < 2 && !RE_RUIDO.test(sinAcentos(l)) && !/\d+[.,]\d{2}/.test(l) && l.length < 80) {
+          ultimo.notaBanco += " " + l; continuaciones++;
+        } else { ultimo = null; }
+        return;
+      }
+      // Importes al final de la línea
+      var importes = [], m, resto = fa.resto;
+      RE_IMPORTE.lastIndex = 0;
+      var encontrados = [];
+      while ((m = RE_IMPORTE.exec(resto))) encontrados.push({ txt: m[1], fin: m.index + m[0].length, ini: m.index });
+      // Solo cuentan los que están pegados al final (el último y los inmediatamente anteriores)
+      for (var k = encontrados.length - 1; k >= 0; k--) {
+        var tras = resto.slice(encontrados[k].fin).replace(/€|eur/gi, "").trim();
+        var siguienteIni = importes.length ? importes[0].ini : resto.length;
+        if (resto.slice(encontrados[k].fin, siguienteIni).replace(/€|eur/gi, "").trim() !== "" && importes.length) break;
+        if (!importes.length && tras !== "") break;
+        importes.unshift(encontrados[k]);
+        if (importes.length === 3) break;
+      }
+      if (!importes.length) { ultimo = null; return; }
+      var concepto = resto.slice(0, importes[0].ini).trim();
+      if (!concepto || RE_RUIDO.test(sinAcentos(concepto))) { ultimo = null; return; }
+      var imp = leerImporte(importes.length >= 2 ? importes[importes.length - 2].txt : importes[0].txt);
+      var saldo = importes.length >= 2 ? leerImporte(importes[importes.length - 1].txt) : NaN;
+      if (isNaN(imp) || imp === 0) { ultimo = null; return; }
+      ultimo = { date: fa.fecha, importeConSigno: imp, saldo: saldo, notaBanco: concepto, conSigno: /[-+−(]/.test(importes.length >= 2 ? importes[importes.length - 2].txt : importes[0].txt) };
+      continuaciones = 0;
+      movs.push(ultimo);
+    });
+
+    // Signo: si el extracto pone el signo, se usa. Si no (columnas Debe/Haber),
+    // se deduce de cómo cambia el saldo de una línea a la siguiente.
+    var algunoConSigno = movs.some(function (x) { return x.conSigno; });
+    if (!algunoConSigno) {
+      var asc = 0, desc = 0;
+      for (var i = 1; i < movs.length; i++) {
+        if (isNaN(movs[i].saldo) || isNaN(movs[i - 1].saldo)) continue;
+        if (Math.abs(Math.abs(movs[i].saldo - movs[i - 1].saldo) - Math.abs(movs[i].importeConSigno)) < 0.01) asc++;
+        if (Math.abs(Math.abs(movs[i - 1].saldo - movs[i].saldo) - Math.abs(movs[i - 1].importeConSigno)) < 0.01) desc++;
+      }
+      for (var j = 0; j < movs.length; j++) {
+        var x = movs[j], signo = 0;
+        if (asc >= desc && asc > 0 && j > 0 && !isNaN(x.saldo) && !isNaN(movs[j - 1].saldo)) signo = Math.sign(x.saldo - movs[j - 1].saldo);
+        else if (desc > asc && j < movs.length - 1 && !isNaN(x.saldo) && !isNaN(movs[j + 1].saldo)) signo = Math.sign(x.saldo - movs[j + 1].saldo);
+        if (!signo) signo = RE_INGRESO.test(sinAcentos(x.notaBanco)) ? 1 : -1;
+        x.importeConSigno = Math.abs(x.importeConSigno) * signo;
+      }
+    }
+    return movs.map(function (x) {
+      return { date: x.date, amount: Math.round(Math.abs(x.importeConSigno) * 100) / 100,
+               kind: x.importeConSigno < 0 ? "gasto" : "ingreso", note: limpiarConcepto(x.notaBanco), notaBanco: x.notaBanco,
+               categoryId: null, cuenta: "" };
+    });
+  }
+
+  // Une los trozos de texto de una página de PDF en líneas, por su altura.
+  // items: [{ str, x, y, w }] (y crece hacia arriba, como en pdf.js).
+  function lineasDesdeItemsPDF(items) {
+    var orden = items.filter(function (it) { return it.str && it.str.trim(); })
+      .sort(function (a, b) { return Math.abs(b.y - a.y) > 2.5 ? b.y - a.y : a.x - b.x; });
+    var lineas = [], actual = null;
+    orden.forEach(function (it) {
+      if (!actual || Math.abs(actual.y - it.y) > 2.5) {
+        actual = { y: it.y, trozos: [] };
+        lineas.push(actual);
+      }
+      actual.trozos.push(it);
+    });
+    return lineas.map(function (l) {
+      l.trozos.sort(function (a, b) { return a.x - b.x; });
+      var txt = "", finAnt = null;
+      l.trozos.forEach(function (t) {
+        if (finAnt != null) txt += (t.x - finAnt > 1.5) ? " " : "";
+        txt += t.str;
+        finAnt = t.x + (t.w || 0);
+      });
+      return txt.replace(/\s+/g, " ").trim();
+    });
+  }
+
+  // ---------- Duplicados, traspasos y anulaciones ----------
+  function dias(a, b) { return Math.round((new Date(a + "T00:00:00") - new Date(b + "T00:00:00")) / 86400000); }
+  function mismoImporte(a, b) { return Math.abs(a - b) < 0.005; }
+
+  // Marca cada movimiento del lote con un estado:
+  //   "dup"     → ya guardado (misma fecha, importe y tipo)
+  //   "posible" → mismo importe y tipo en ±5 días (puede que lo apuntaras a mano con otra fecha)
+  //   "nuevo"   → no se parece a nada guardado
+  // Cada movimiento guardado solo puede "cazar" a uno del lote, así tres cafés
+  // iguales con uno guardado dejan entrar los otros dos.
+  function marcarDuplicados(lote, guardados) {
+    var usados = {};
+    var porClave = {};
+    (guardados || []).forEach(function (g, i) {
+      var k = g.date + "|" + (g.kind || "gasto") + "|" + Number(g.amount).toFixed(2);
+      (porClave[k] = porClave[k] || []).push(i);
+    });
+    var estados = lote.map(function (x) {
+      var k = x.date + "|" + (x.kind || "gasto") + "|" + Number(x.amount).toFixed(2);
+      var cands = porClave[k] || [];
+      for (var i = 0; i < cands.length; i++) if (!usados[cands[i]]) { usados[cands[i]] = true; return { estado: "dup", con: guardados[cands[i]] }; }
+      return null;
+    });
+    return estados.map(function (e, j) {
+      if (e) return e;
+      var x = lote[j];
+      for (var i = 0; i < (guardados || []).length; i++) {
+        var g = guardados[i];
+        if (usados[i] || (g.kind || "gasto") !== (x.kind || "gasto") || !mismoImporte(g.amount, x.amount)) continue;
+        if (Math.abs(dias(g.date, x.date)) <= 5) { usados[i] = true; return { estado: "posible", con: g }; }
+      }
+      return { estado: "nuevo" };
+    });
+  }
+
+  // Traspasos entre cuentas propias: sale de una cuenta y entra en otra el mismo
+  // importe en ±3 días. Si no se quitan, salen un gasto y un ingreso fantasma.
+  // Devuelve un array de booleanos (true = es traspaso).
+  function detectarTraspasos(lote) {
+    var marca = lote.map(function () { return false; });
+    for (var i = 0; i < lote.length; i++) {
+      if (marca[i] || lote[i].kind !== "gasto" || !lote[i].cuenta) continue;
+      for (var j = 0; j < lote.length; j++) {
+        var b = lote[j];
+        if (marca[j] || j === i || b.kind !== "ingreso" || !b.cuenta || b.cuenta === lote[i].cuenta) continue;
+        if (mismoImporte(b.amount, lote[i].amount) && Math.abs(dias(b.date, lote[i].date)) <= 3) { marca[i] = marca[j] = true; break; }
+      }
+    }
+    // Además, conceptos que lo dicen claramente
+    lote.forEach(function (x, k) {
+      if (/\b(traspaso( entre cuentas)?|transferencia (a|de) (cuenta )?propia|eigen rekening|spaarrekening|umbuchung|uebertrag)\b/.test(sinAcentos(x.notaBanco || x.note))) marca[k] = true;
+    });
+    return marca;
+  }
+
+  // Anulaciones y devoluciones: un cargo y un abono iguales del mismo comercio
+  // en ±10 días se anulan entre sí. Devuelve array de booleanos.
+  function claveComercio(x) {
+    return claveConcepto(x.notaBanco || x.note)
+      .replace(/\b(devolucion|anulacion|anulada|reembolso|retrocesion|abono|refund|terugbetaling|storno|gutschrift|de|compra)\b/g, " ")
+      .replace(/\s+/g, " ").trim().split(" ").slice(0, 2).join(" ");
+  }
+  function detectarAnulaciones(lote) {
+    var marca = lote.map(function () { return false; });
+    for (var i = 0; i < lote.length; i++) {
+      if (marca[i] || lote[i].kind !== "gasto") continue;
+      var ki = claveComercio(lote[i]);
+      if (!ki) continue;
+      for (var j = 0; j < lote.length; j++) {
+        var b = lote[j];
+        if (marca[j] || b.kind !== "ingreso" || (b.cuenta || "") !== (lote[i].cuenta || "")) continue;
+        var kj = claveComercio(b);
+        if (kj && kj === ki && mismoImporte(b.amount, lote[i].amount) && Math.abs(dias(b.date, lote[i].date)) <= 10) {
+          marca[i] = marca[j] = true; break;
+        }
+      }
+    }
+    return marca;
+  }
+
+  return {
+    sinAcentos: sinAcentos, leerFecha: leerFecha, fechaAlInicio: fechaAlInicio, leerImporte: leerImporte,
+    limpiarConcepto: limpiarConcepto, claveConcepto: claveConcepto, clasificar: clasificar, construirIndice: construirIndice,
+    detectarSeparador: detectarSeparador, partirCSV: partirCSV, analizarCSV: analizarCSV, movimientosDesdeCSV: movimientosDesdeCSV,
+    movimientosDesdeLineas: movimientosDesdeLineas, lineasDesdeItemsPDF: lineasDesdeItemsPDF,
+    marcarDuplicados: marcarDuplicados, detectarTraspasos: detectarTraspasos, detectarAnulaciones: detectarAnulaciones,
+    SINONIMOS: SINONIMOS, DICCIONARIO: DICCIONARIO
+  };
+})();
+</script>
 <script>
   // Service Worker
   if ('serviceWorker' in navigator) {
@@ -682,6 +1273,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
     auth: { storageKey: "sb-gastos-auth" }
   });
   var currentUser = null;
+  var datosCargadosDe = null;   // id del usuario cuyos datos ya están en memoria
 
   // Categorías de serie. Los IDs son SAGRADOS: están escritos en los movimientos
   // guardados, así que no se renombran ni se borran nunca. Lo que el usuario
@@ -778,8 +1370,9 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
   var formCat = "super";
   var formKind = "gasto";
   var formCuenta = "";
-  var cuentaLote = "";     // cuenta elegida al pegar un extracto entero
   var busqueda = "";       // texto del buscador de Movimientos
+  var reglas = [];         // reglas de clasificación del usuario: [{ patron, categoryId }]
+  var reglasDisponibles = false;   // false si la tabla `reglas` no existe todavía
   var catTendencia = "";   // categoría elegida en el gráfico de tendencia
   var openCats = {};
 
@@ -817,16 +1410,8 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
       return { id: id, amount: map[id], items: (items[id] || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }) };
     }).sort(function (a, b) { return b.amount - a.amount; });
   }
-  function parseAmount(str) {
-    if (!str) return NaN;
-    var s = String(str).trim().replace(/\s/g, "").replace(/€/g, "");
-    if (s.indexOf(",") > -1 && s.indexOf(".") > -1) {
-      s = s.replace(/\./g, "").replace(",", ".");
-    } else {
-      s = s.replace(",", ".");
-    }
-    return parseFloat(s);
-  }
+  // Lee lo que el usuario escribe como importe ("12,5", "1.234,56", "1,234.56")
+  function parseAmount(str) { return Importador.leerImporte(str); }
   function dayLabel(iso) {
     var t = todayISO();
     var d = new Date(iso + "T00:00:00");
@@ -1016,21 +1601,34 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
         return;
       }
       if (session && session.user) {
+        // Supabase lanza este evento también al renovar la sesión (cada hora) y
+        // dos veces al arrancar. Si es el mismo usuario y ya tiene sus datos
+        // cargados, no hace falta volver a descargarlo todo.
+        if (currentUser && currentUser.id === session.user.id && datosCargadosDe === session.user.id) {
+          currentUser = session.user;
+          return;
+        }
         currentUser = session.user;
+        datosCargadosDe = session.user.id;
         hideLogin();
-        Promise.all([loadPerfil(), loadData(), loadDebts(), loadFijos(), loadPresupuestos(), loadCategorias()]).then(function(r) {
+        Promise.all([loadPerfil(), loadData(), loadDebts(), loadFijos(), loadPresupuestos(), loadCategorias(), loadReglas()]).then(function(r) {
           render();
           // Si la carga falla, avisar en vez de mostrar la app vacía como si no
           // hubiera nada guardado.
-          if (!r[1] || !r[2]) toast("No pude cargar tus datos. Revisa la conexión ⚠");
+          if (!r[1] || !r[2]) {
+            datosCargadosDe = null;   // así se reintenta en el siguiente aviso de sesión
+            toast("No pude cargar tus datos. Revisa la conexión ⚠");
+          }
         });
       } else {
         currentUser = null;
+        datosCargadosDe = null;
         expenses = [];
         debts = [];
         fijos = [];
         presupuestos = {};
         catsPersonal = {};
+        reglas = [];
         recalcularCategorias();
         perfil = { ciudad: "", etapaNombre: "", etapaInicio: null, cuentas: [] };
         showLogin();
@@ -1058,9 +1656,30 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
              reembolsable: !!exp.reembolsable, reembolsado: !!exp.reembolsado };
   }
 
+  // Supabase devuelve como mucho 1.000 filas por consulta. Para no perder los
+  // movimientos más antiguos, se piden en páginas de 1.000 hasta que no lleguen
+  // más. El orden por id desempata para que ninguna fila se repita ni se salte.
+  var TAM_PAGINA = 1000;
+  function selectTodo(tabla) {
+    var todas = [];
+    function pagina(desde) {
+      return sb.from(tabla).select("*")
+        .order("date", { ascending: false }).order("id", { ascending: true })
+        .range(desde, desde + TAM_PAGINA - 1)
+        .then(function (res) {
+          if (res.error) return { error: res.error };
+          var filas = res.data || [];
+          todas = todas.concat(filas);
+          if (filas.length < TAM_PAGINA) return { data: todas };
+          return pagina(desde + TAM_PAGINA);
+        });
+    }
+    return pagina(0);
+  }
+
   function loadData() {
     if (!currentUser) return Promise.resolve(true);
-    return sb.from("gastos").select("*").order("date", { ascending: false })
+    return selectTodo("gastos")
       .then(function(res) {
         if (res.error) return fallo("loadData", res.error);
         expenses = (res.data || []).map(function(r) {
@@ -1114,7 +1733,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
   // ---------- Deudas (Supabase) ----------
   function loadDebts() {
     if (!currentUser) return Promise.resolve(true);
-    return sb.from("deudas").select("*").order("date", { ascending: false })
+    return selectTodo("deudas")
       .then(function(res) {
         if (res.error) return fallo("loadDebts", res.error);
         debts = (res.data || []).map(function(r) {
@@ -2395,10 +3014,12 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
       '<h2>Categorías</h2>' +
       '<div class="cat-hint">Puedes cambiarles el nombre, el emoji y el color, ocultar las que no uses y crear otras nuevas. Ocultar una <b>no borra</b> sus movimientos: solo deja de salir al elegir categoría.</div>' +
       '<div id="catsList">' + filas + '</div>' +
-      '<div class="sheet-actions"><button class="btn save-btn" id="addCatBtn" style="flex:1">+ Nueva categoría</button></div>';
+      '<div class="sheet-actions"><button class="btn save-btn" id="addCatBtn" style="flex:1">+ Nueva categoría</button></div>' +
+      (reglasDisponibles ? '<button class="btn btn-ghost" id="reglasBtn" style="width:100%;margin-top:10px">🪄 Reglas de clasificación (' + reglas.length + ')</button>' : '');
     document.getElementById("modal").classList.remove("hidden");
 
     document.getElementById("addCatBtn").addEventListener("click", function () { openCategoriaModal(null); });
+    if (reglasDisponibles) document.getElementById("reglasBtn").addEventListener("click", openReglasSheet);
     document.getElementById("catsList").addEventListener("click", function (ev) {
       var subir = ev.target.closest("[data-subir]");
       if (subir) { ev.stopPropagation(); moverCategoria(subir.getAttribute("data-subir"), -1); return; }
@@ -2773,348 +3394,691 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
     });
   }
 
-  // ---------- Anti-duplicados ----------
-  // Cuántos movimientos YA guardados coinciden en la misma fecha y el mismo importe.
-  // La tolerancia es de medio céntimo: así 4,99 y 5,00 se consideran distintos
-  // (antes se usaba 0,02 y los daba por iguales).
-  function contarYaGuardados(fecha, importe) {
-    return expenses.filter(function (e) {
-      return e.date === fecha && Math.abs(e.amount - importe) < 0.005;
-    }).length;
-  }
-
-  // Marca cuáles del lote que se está importando son duplicados de verdad.
-  // Va contando las repeticiones dentro del propio lote: si un día hubo tres
-  // cafés de 0,50 € y solo uno está guardado, el primero se marca como duplicado
-  // y los otros dos entran como nuevos.
-  function marcarDuplicados(lista) {
-    var vistos = {};
-    return lista.map(function (x) {
-      var clave = x.date + "|" + x.amount.toFixed(2);
-      vistos[clave] = (vistos[clave] || 0) + 1;
-      return { item: x, dup: contarYaGuardados(x.date, x.amount) >= vistos[clave] };
-    });
-  }
-
-  // ---------- Multi-movement review ----------
   function catOptions(selected) {
     return catsParaElegir(selected).map(function (c) {
-      return '<option value="' + c.id + '"' + (c.id === selected ? " selected" : "") + '>' + c.emoji + " " + esc(c.label) + '</option>';
+      return '<option value="' + esc(c.id) + '"' + (c.id === selected ? " selected" : "") + '>' + esc(c.emoji) + " " + esc(c.label) + '</option>';
     }).join("");
   }
 
-  function openMultiReview(list) {
-    editingId = null;
-    var newItems = [], dupItems = [];
-    marcarDuplicados(list).forEach(function (r) {
-      if (r.dup) dupItems.push(r.item); else newItems.push(r.item);
-    });
-    var nUnclear = newItems.filter(function (x) { return x.categoryId === "sin_clasificar"; }).length;
+  // =====================================================================
+  // IMPORTAR EXTRACTOS — pantalla. La lectura de ficheros, la clasificación
+  // y los duplicados están en el bloque `Importador` (arriba del todo).
+  // =====================================================================
 
-    function buildRow(x, i, isDup) {
-      var esIngreso = x.kind === "ingreso";
-      var unclear = !isDup && !esIngreso && x.categoryId === "sin_clasificar";
-      var cls = isDup ? " dup" : (unclear ? " unclear" : "");
-      return '<div class="rev-row' + cls + '" data-i="' + i + '" data-dup="' + (isDup ? "1" : "0") + '" data-kind="' + (esIngreso ? "ingreso" : "gasto") + '"' +
-        ' data-cuenta="' + esc(x.cuenta || "") + '" data-reemb="' + (x.reembolsable ? "1" : "0") + '" data-reembdo="' + (x.reembolsado ? "1" : "0") + '">' +
-        (isDup
-          ? '<div class="dup-badge">✓ ya guardado</div>'
-          : (esIngreso
-              ? '<div class="dup-badge" style="background:var(--primary-soft);color:var(--primary)">💰 Ingreso</div>'
-              : (unclear ? '<div class="rev-flag">⚠ No sé de qué es — corrígelo</div>' : ''))) +
-        (!isDup ? '<button class="rev-del" data-del="' + i + '">×</button>' : '') +
-        '<div class="rev-top">' +
-        '<input class="rev-concept" data-f="note" placeholder="¿De qué es?" value="' + esc(x.note) + '"' + (isDup ? ' readonly' : '') + '>' +
-        '<input class="rev-amt" data-f="amount" inputmode="decimal" value="' + String(x.amount).replace(".", ",") + '"' + (isDup ? ' readonly' : '') + '>' +
-        '</div>' +
-        '<div class="rev-line2">' +
-        (esIngreso
-          ? '<div style="flex:1;font-size:12.5px;color:var(--muted);padding:9px 2px">Entrada de dinero (sin categoría)</div>'
-          : '<select data-f="cat"' + (isDup ? ' disabled' : '') + '>' + catOptions(x.categoryId) + '</select>') +
-        '<input class="rev-date" data-f="date" type="date" value="' + esc(x.date) + '"' + (isDup ? ' readonly' : '') + '>' +
-        '</div>' +
-        (isDup ? '<button class="force-add-btn" data-force="1">Añadir igualmente</button>' : '') +
-        '</div>';
+  // ---------- Reglas de clasificación del usuario (Supabase) ----------
+  // "Si el concepto contiene X → categoría Y". Se crean desde la revisión con
+  // «Recordar siempre». Si la tabla no existe o falla, la app sigue sin reglas.
+  function loadReglas() {
+    if (!currentUser) return Promise.resolve(true);
+    return sb.from("reglas").select("patron,category_id").then(function (res) {
+      // Si la tabla aún no existe en Supabase, se sigue sin reglas y sin el
+      // botón «Recordar siempre» (no es un fallo de los datos del usuario).
+      if (res.error) { reglas = []; reglasDisponibles = false; console.warn("loadReglas", res.error); return true; }
+      reglasDisponibles = true;
+      reglas = (res.data || []).map(function (r) { return { patron: r.patron, categoryId: r.category_id }; });
+      return true;
+    }, function (err) { reglas = []; reglasDisponibles = false; console.warn("loadReglas", err); return true; });
+  }
+  function saveRegla(patron, catId) {
+    return sb.from("reglas").upsert({ user_id: currentUser.id, patron: patron, category_id: catId, updated_at: new Date().toISOString() })
+      .then(function (res) { return res.error ? fallo("saveRegla", res.error) : true; }, function (err) { return fallo("saveRegla", err); });
+  }
+  function deleteRegla(patron) {
+    return sb.from("reglas").delete().eq("patron", patron)
+      .then(function (res) { return res.error ? fallo("deleteRegla", res.error) : true; }, function (err) { return fallo("deleteRegla", err); });
+  }
+
+  function ctxClasificar() {
+    return { reglas: reglas, indice: Importador.construirIndice(expenses), existe: function (id) { return !!CAT_MAP[id]; } };
+  }
+
+  // ---------- Lector de PDF (pdf.js, de Mozilla) ----------
+  // Se descarga solo la primera vez que alguien abre un PDF. Antes de usarlo se
+  // comprueba su huella (SHA-256): si el CDN sirviera otra cosa, no se ejecuta.
+  var PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/";
+  var PDFJS_SHA256 = {
+    "pdf.min.mjs": "UirSyDvIoAEOfwzGDQiSt3yNK/LJcC3BIogxHZQnD0I=",
+    "pdf.worker.min.mjs": "tMg1Pe0NiNLiAJV0op604MP/fpQuzfUe9fcVZqlmfzE="
+  };
+  var pdfjsPromesa = null;
+  function descargarVerificado(nombre) {
+    return fetch(PDFJS_BASE + nombre).then(function (r) {
+      if (!r.ok) throw new Error("descarga " + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      return crypto.subtle.digest("SHA-256", buf).then(function (h) {
+        var b = new Uint8Array(h), s = "";
+        for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+        if (btoa(s) !== PDFJS_SHA256[nombre]) throw new Error("pdf.js no coincide con la huella esperada");
+        return URL.createObjectURL(new Blob([buf], { type: "text/javascript" }));
+      });
+    });
+  }
+  function cargarPdfjs() {
+    if (!pdfjsPromesa) {
+      // Si la conexión es tan mala que no llega en 60 s, se avisa en vez de dejar
+      // el botón en «Leyendo…» para siempre.
+      var limite = new Promise(function (_, mal) { setTimeout(function () { mal(new Error("pdf.js: tiempo agotado")); }, 60000); });
+      pdfjsPromesa = Promise.race([Promise.all([descargarVerificado("pdf.min.mjs"), descargarVerificado("pdf.worker.min.mjs")]), limite])
+        .then(function (urls) {
+          return import(urls[0]).then(function (lib) { lib.GlobalWorkerOptions.workerSrc = urls[1]; return lib; });
+        })
+        .catch(function (e) { pdfjsPromesa = null; throw e; });
     }
-
-    var newRows = newItems.map(function (x, i) { return buildRow(x, i, false); }).join("");
-    var dupRows = dupItems.map(function (x, i) { return buildRow(x, newItems.length + i, true); }).join("");
-    var dupSection = dupItems.length > 0
-      ? '<div class="dup-section-head"><span>' + dupItems.length + ' ya guardado' + (dupItems.length > 1 ? 's' : '') + ' (omitidos)</span>' +
-        '<button class="dup-toggle" id="dupToggle">Ver ▾</button></div>' +
-        '<div id="dupList" style="display:none">' + dupRows + '</div>'
-      : '';
-
-    var countMsg = newItems.length > 0
-      ? 'Detecté <b>' + newItems.length + '</b> nuevo' + (newItems.length !== 1 ? 's' : '')
-      : 'Todos los movimientos ya están guardados';
-    if (nUnclear) countMsg += ' · <span style="color:var(--accent)">' + nUnclear + ' sin clasificar</span>';
-
-    var sheet = document.getElementById("sheet");
-    sheet.innerHTML =
-      '<div class="grab"></div>' +
-      '<h2>Revisar movimientos</h2>' +
-      '<div class="rev-count">' + countMsg + '</div>' +
-      '<div id="revList">' + newRows + '</div>' +
-      dupSection +
-      '<div class="sheet-actions">' +
-      (newItems.length > 0
-        ? '<button class="btn save-btn" id="addAllBtn">Añadir ' + newItems.length + ' nuevo' + (newItems.length !== 1 ? 's' : '') + '</button>'
-        : '<button class="btn btn-ghost" id="addAllBtn" style="flex:1" onclick="closeModal()">Cerrar</button>') +
-      '</div>';
-
-    document.getElementById("modal").classList.remove("hidden");
-
-    document.getElementById("revList").addEventListener("click", function (ev) {
-      var d = ev.target.closest("[data-del]");
-      if (!d) return;
-      var row = d.closest(".rev-row");
-      if (row) row.parentNode.removeChild(row);
-      var remaining = document.querySelectorAll("#revList .rev-row").length;
-      if (remaining === 0 && dupItems.length === 0) { closeModal(); return; }
-      var btn = document.getElementById("addAllBtn");
-      if (btn && remaining > 0) btn.textContent = "Añadir " + remaining + " nuevo" + (remaining !== 1 ? "s" : "");
-      else if (btn && remaining === 0) { btn.textContent = "Cerrar"; btn.onclick = closeModal; }
-    });
-
-    var dupToggle = document.getElementById("dupToggle");
-    if (dupToggle) dupToggle.addEventListener("click", function () {
-      var dl = document.getElementById("dupList");
-      var open = dl.style.display !== "none";
-      dl.style.display = open ? "none" : "block";
-      this.textContent = open ? "Ver ▾" : "Ocultar ▴";
-    });
-
-    // Force-add desde duplicados
-    var dupList = document.getElementById("dupList");
-    if (dupList) dupList.addEventListener("click", function (ev) {
-      var fb = ev.target.closest("[data-force]");
-      if (!fb) return;
-      var row = fb.closest(".rev-row");
-      if (!row) return;
-      row.classList.remove("dup");
-      row.removeAttribute("data-dup");
-      Array.prototype.forEach.call(row.querySelectorAll("input,select"), function (el) {
-        el.removeAttribute("readonly"); el.removeAttribute("disabled");
+    return pdfjsPromesa;
+  }
+  // Devuelve las líneas de texto del PDF, página a página.
+  function lineasDePDF(buf) {
+    return cargarPdfjs().then(function (lib) {
+      return lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise.then(function (doc) {
+        var paginas = [];
+        for (var p = 1; p <= doc.numPages; p++) paginas.push(p);
+        return paginas.reduce(function (prom, n) {
+          return prom.then(function (acc) {
+            return doc.getPage(n).then(function (pag) { return pag.getTextContent(); }).then(function (tc) {
+              var items = tc.items.map(function (it) {
+                return { str: it.str, x: it.transform[4], y: it.transform[5], w: it.width };
+              });
+              return acc.concat(Importador.lineasDesdeItemsPDF(items));
+            });
+          });
+        }, Promise.resolve([]));
       });
-      fb.parentNode.removeChild(fb);
-      document.getElementById("revList").appendChild(row);
-      var btn = document.getElementById("addAllBtn");
-      var n = document.querySelectorAll("#revList .rev-row").length;
-      if (btn) btn.textContent = "Añadir " + n + " nuevo" + (n !== 1 ? "s" : "");
     });
-
-    if (newItems.length > 0) document.getElementById("addAllBtn").addEventListener("click", addAllFromReview);
   }
 
-  function addAllFromReview() {
-    var rows = document.querySelectorAll("#revList .rev-row");
-    var toSave = [], lastDate = todayISO();
-    Array.prototype.forEach.call(rows, function (row) {
-      if (row.getAttribute("data-dup") === "1") return;
-      var amt = parseAmount(row.querySelector('[data-f="amount"]').value);
-      if (isNaN(amt) || amt <= 0) return;
-      var dt = row.querySelector('[data-f="date"]').value || todayISO();
-      lastDate = dt;
-      var esIngreso = row.getAttribute("data-kind") === "ingreso";
-      var catSel = row.querySelector('[data-f="cat"]');
-      var exp = {
-        id: uid(), amount: amt,
-        categoryId: esIngreso ? "otros" : (catSel ? catSel.value : "sin_clasificar"),
-        note: row.querySelector('[data-f="note"]').value.trim(),
-        date: dt, kind: esIngreso ? "ingreso" : "gasto",
-        // Al importar un CSV cada fila trae su cuenta; al pegar un extracto no,
-        // y entonces se usa la que se eligió para todo el lote.
-        cuenta: row.getAttribute("data-cuenta") || cuentaLote,
-        reembolsable: row.getAttribute("data-reemb") === "1",
-        reembolsado: row.getAttribute("data-reembdo") === "1",
-        createdAt: Date.now()
-      };
-      expenses.push(exp);
-      toSave.push(exp);
-    });
-    if (toSave.length === 0) { toast("Revisa los importes"); return; }
-    var d = new Date(lastDate + "T00:00:00");
-    viewYear = d.getFullYear(); viewMonth = d.getMonth();
-    closeModal(); render();
-    // Se guardan todos de golpe. Si Supabase lo rechaza, se quitan de la pantalla:
-    // más vale que desaparezcan y se vuelvan a pegar que creer que están guardados.
-    saveExpenses(toSave).then(function (ok) {
-      if (ok) {
-        toast(toSave.length + (toSave.length > 1 ? " movimientos añadidos ✓" : " movimiento añadido ✓"));
-        return;
+  // ---------- Leer ficheros ----------
+  function decodificar(buf) {
+    // Los bancos españoles a veces exportan en Windows-1252 en vez de UTF-8
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e) { return new TextDecoder("windows-1252").decode(buf); }
+  }
+
+  var PLANTILLAS_KEY = "gastos-plantillas-csv";
+  function leerPlantillas() { try { return JSON.parse(localStorage.getItem(PLANTILLAS_KEY) || "{}"); } catch (e) { return {}; } }
+  function guardarPlantilla(huella, mapa) {
+    var p = leerPlantillas(); p[huella] = mapa;
+    try { localStorage.setItem(PLANTILLAS_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+
+  // Si el usuario no eligió cuenta, se intenta adivinar por el contenido
+  // (el nombre del banco suele salir en el extracto o en el nombre del fichero).
+  function adivinarCuenta(texto) {
+    // Sin espacios ni guiones: así "Extracto_TradeRepublic.csv" casa con "Trade Republic"
+    function plano(x) { return sinAcentos(x).replace(/[^a-z0-9]/g, ""); }
+    var t = plano(texto || "");
+    var c = (perfil.cuentas || []).filter(function (cta) { return plano(cta) && t.indexOf(plano(cta)) > -1; });
+    return c.length === 1 ? c[0] : "";
+  }
+
+  // Convierte un texto (CSV, listado pegado o texto de PDF) en movimientos.
+  // Devuelve una promesa con { lista, aviso }.
+  function movimientosDeTexto(texto, nombre, esPDF) {
+    texto = String(texto || "").replace(/^﻿/, "").replace(/```[a-z]*\n?/gi, "");
+    var lineas = texto.split(/\r?\n/);
+    if (!esPDF) {
+      var an = Importador.analizarCSV(texto, leerPlantillas());
+      // Si la primera fila ya trae una fecha no es una cabecera: son datos sueltos
+      // (formato de pegado de la app), y van por parsePasted.
+      var cabEsDatos = an && an.cab.some(function (c) { return !!Importador.leerFecha(c); });
+      var pareceCSV = an && !cabEsDatos && an.cab.length >= 3 && an.filas.length > 0 &&
+        an.filas.filter(function (f) { return f.length >= 3; }).length >= an.filas.length * 0.6;
+      if (pareceCSV) {
+        var conMapa = an.faltan ? pedirMapeo(an, nombre) : Promise.resolve(an.mapa);
+        return conMapa.then(function (mapa) {
+          if (!mapa) return { lista: [], aviso: "Cancelado" };
+          an.mapa = mapa;
+          var r = Importador.movimientosDesdeCSV(an);
+          return { lista: r.lista, aviso: r.ignoradas ? r.ignoradas + " filas sin fecha o importe se saltaron" : "" };
+        });
       }
-      var quitar = {};
-      toSave.forEach(function (e) { quitar[e.id] = true; });
-      expenses = expenses.filter(function (e) { return !quitar[e.id]; });
-      render();
-      avisoFallo("guardar los movimientos");
+      var pegado = parsePasted(texto);
+      if (pegado.length) return Promise.resolve({ lista: pegado, aviso: "" });
+    }
+    return Promise.resolve({ lista: Importador.movimientosDesdeLineas(lineas), aviso: "" });
+  }
+
+  function leerFichero(f) {
+    return f.arrayBuffer().then(function (buf) {
+      var esPDF = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+      if (esPDF) {
+        return lineasDePDF(buf).then(function (lineas) {
+          var texto = lineas.join("\n");
+          if (texto.replace(/\s/g, "").length < 30) {
+            return { lista: [], texto: texto, error: "Este PDF parece una foto escaneada (no tiene texto). Descarga del banco el PDF digital o el CSV." };
+          }
+          return movimientosDeTexto(texto, f.name, true).then(function (r) { r.texto = texto; return r; });
+        });
+      }
+      var texto = decodificar(buf);
+      return movimientosDeTexto(texto, f.name, false).then(function (r) { r.texto = texto; return r; });
     });
   }
 
-  // ---------- Paste movements (from chat) ----------
+  // ---------- Pegar texto (formato de la app o listado del banco) ----------
+  // Cada línea: fecha;categoriaId;importe;concepto;tipo — en cualquier orden y
+  // aceptando también tabuladores o "|". Si no tiene esa forma, se devuelve [] y
+  // se prueba como listado del banco.
   function parsePasted(text) {
-    var out = [];
-    text.split(/\r?\n/).forEach(function (line) {
-      line = line.trim();
-      if (!line || /^fecha\b/i.test(line)) return;
+    var lineas = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); })
+      .filter(function (l) { return l && !/^fecha\b/i.test(l); });
+    if (!lineas.length) return [];
+    var estructuradas = lineas.filter(function (l) { return l.split(/[;\t|]/).length >= 2; });
+    if (estructuradas.length < lineas.length * 0.6) return [];
+    var out = [], hayNegativos = false;
+    lineas.forEach(function (line) {
       var parts = line.split(/[;\t|]/).map(function (s) { return s.trim(); });
-      // Detectar y separar el tipo (gasto/ingreso) si viene en la línea
-      var kind = "gasto";
-      var lc = parts.map(function (p) { return p.toLowerCase(); });
-      var ki = lc.indexOf("ingreso");
-      if (ki > -1) { kind = "ingreso"; parts.splice(ki, 1); }
-      else { var kg = lc.indexOf("gasto"); if (kg > -1) parts.splice(kg, 1); }
-      var date = null, catId = null, amount = NaN, note = "";
-      if (parts.length >= 4) {
-        date = parts[0]; catId = parts[1]; amount = parseAmount(parts[2]); note = parts.slice(3).join(" ");
-      } else if (parts.length === 3) {
-        if (/\d{4}-\d{2}-\d{2}/.test(parts[0])) { date = parts[0]; amount = parseAmount(parts[1]); note = parts[2]; }
-        else { catId = parts[0]; amount = parseAmount(parts[1]); note = parts[2]; }
-      } else if (parts.length === 2) {
-        amount = parseAmount(parts[0]); note = parts[1];
-      }
-      if (isNaN(amount) || amount <= 0) {
-        for (var i = 0; i < parts.length; i++) { var a = parseAmount(parts[i]); if (!isNaN(a) && a > 0) { amount = a; break; } }
-      }
-      if (isNaN(amount) || amount <= 0) return;
-      out.push({
-        amount: Math.abs(amount),
-        date: (date && /\d{4}-\d{2}-\d{2}/.test(date)) ? date : todayISO(),
-        note: note || "",
-        kind: kind,
-        categoryId: kind === "ingreso" ? "otros" : ((catId && CAT_MAP[catId]) ? catId : "sin_clasificar")
+      var kind = null, date = null, catId = null, amount = NaN, resto = [];
+      parts.forEach(function (p) {
+        var lp = sinAcentos(p);
+        if (!kind && (lp === "ingreso" || lp === "gasto")) { kind = lp; return; }
+        if (!date) { var f = Importador.leerFecha(p); if (f && isNaN(Importador.leerImporte(p))) { date = f; return; } }
+        if (!catId && CAT_MAP[p]) { catId = p; return; }
+        if (isNaN(amount)) { var a = Importador.leerImporte(p); if (!isNaN(a) && a !== 0) { amount = a; return; } }
+        if (p) resto.push(p);
       });
+      if (isNaN(amount)) return;
+      if (amount < 0) hayNegativos = true;
+      out.push({ amount: Math.abs(amount), signo: amount, kind: kind, date: date || todayISO(), sinFecha: !date,
+                 note: resto.join(" "), notaBanco: resto.join(" "), categoryId: catId });
+    });
+    // Formato de la app (lleva ids de categoría): los importes son siempre gastos
+    // salvo que la línea diga "ingreso". En un listado del banco, manda el signo.
+    var formatoApp = out.some(function (x) { return !!x.categoryId; });
+    out.forEach(function (x) {
+      if (!x.kind) x.kind = (!formatoApp && hayNegativos && x.signo > 0) ? "ingreso" : "gasto";
+      delete x.signo;
     });
     return out;
+  }
+
+  // ---------- Hoja «Importar extracto» ----------
+  var ficherosElegidos = [];
+
+  function opcionesCuentaFichero(sel) {
+    var html = '<option value="__auto">Detectar sola</option><option value=""' + (sel === "" ? " selected" : "") + '>(sin cuenta)</option>';
+    (perfil.cuentas || []).forEach(function (c) {
+      html += '<option value="' + esc(c) + '"' + (c === sel ? " selected" : "") + '>' + esc(c) + '</option>';
+    });
+    return html;
   }
 
   function openPasteSheet() {
     editingId = null;
+    ficherosElegidos = [];
+    var hayCuentas = perfil.cuentas && perfil.cuentas.length;
     var sheet = document.getElementById("sheet");
     sheet.innerHTML =
       '<div class="grab"></div>' +
-      '<h2>Pegar movimientos</h2>' +
-      '<div class="cat-hint">Pega aquí el listado que te paso en el chat (un gasto por línea) y pulsa Procesar. Podrás revisar todo antes de guardar.</div>' +
-      // Como un extracto es siempre de un banco, se elige una vez para todo el lote
-      ((perfil.cuentas && perfil.cuentas.length)
-        ? '<div class="field"><label>¿De qué cuenta es este extracto?</label><select id="pasteCuenta" class="txt-input">' + cuentaOptions("") + '</select></div>'
-        : '') +
-      '<textarea id="pasteArea" class="txt-input" style="min-height:150px;font-family:monospace;font-size:12.5px;resize:vertical" placeholder="2026-06-04;super;23,40;Albert Heijn&#10;2026-06-03;comer;12,50;Bar Lola"></textarea>' +
-      '<div id="pasteErr" class="note-err" style="margin-top:8px;display:none">No reconocí ningún gasto. Revisa el texto.</div>' +
-      '<div class="sheet-actions"><button class="btn save-btn" id="procPaste">Procesar</button></div>' +
-      '<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">' +
-      '<label class="btn btn-ghost" for="csvInput" style="width:100%"><span class="ic">📄</span> Importar una copia CSV</label>' +
-      '<input type="file" id="csvInput" accept=".csv,text/csv,text/plain" class="visually-hidden">' +
-      '<div style="font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.45;text-align:center">Sube un CSV exportado por la app. Se revisa igual, y lo que ya tengas guardado se marca como duplicado.</div>' +
+      '<h2>Importar extracto</h2>' +
+      '<div class="cat-hint">Sube el extracto que descargas de la web o la app de tu banco (<b>PDF o CSV</b>). Puedes elegir <b>varios a la vez</b>, por ejemplo un fichero por mes. Antes de guardar podrás revisarlo todo.</div>' +
+      '<label class="imp-drop" for="impFiles"><span class="imp-ic">📥</span><span><b>Elegir ficheros</b><br><small>PDF, CSV o TXT</small></span></label>' +
+      '<input type="file" id="impFiles" multiple accept=".pdf,.csv,.txt,.tsv,application/pdf,text/csv,text/plain" class="visually-hidden">' +
+      '<div id="impFileList"></div>' +
+      '<div id="impErr" class="note-err" style="margin-top:8px;display:none"></div>' +
+      '<div class="sheet-actions" id="impLeerWrap" style="display:none"><button class="btn save-btn" id="impLeer">Leer extractos</button></div>' +
+      '<details class="imp-mas"><summary>O pega el texto</summary>' +
+      (hayCuentas ? '<div class="field" style="margin-top:10px"><label for="pasteCuenta">¿De qué cuenta es?</label><select id="pasteCuenta" class="txt-input">' + cuentaOptions("") + '</select></div>' : '') +
+      '<textarea id="pasteArea" class="txt-input" aria-label="Texto de movimientos" style="min-height:130px;font-family:monospace;font-size:12.5px;resize:vertical;margin-top:10px" placeholder="Copia los movimientos de la web del banco, o pega lo que te devuelva tu IA.&#10;&#10;04/11/2026  Mercadona  -23,40&#10;2026-11-05;comer;12,50;Bar Lola"></textarea>' +
+      '<div class="sheet-actions"><button class="btn btn-ghost" id="procPaste" style="flex:1">Leer texto</button></div>' +
+      '</details>' +
+      '<div class="imp-ia">' +
+      '<div><b>¿Tu banco no sale bien?</b> Copia unas instrucciones, pégalas en ChatGPT o Claude junto con tu extracto, y lo que te devuelva lo pegas aquí arriba.</div>' +
+      '<button class="btn btn-ghost" id="copiarIA" style="width:100%;margin-top:10px">📋 Copiar instrucciones para tu IA</button>' +
       '</div>';
     document.getElementById("modal").classList.remove("hidden");
+
+    function pintarLista() {
+      var lista = document.getElementById("impFileList");
+      lista.innerHTML = ficherosElegidos.map(function (f, i) {
+        return '<div class="imp-file"><span class="imp-fn">' + (/\.pdf$/i.test(f.file.name) ? "📄 " : "📊 ") + esc(f.file.name) + '</span>' +
+          (hayCuentas ? '<select data-fi="' + i + '" aria-label="Cuenta de ' + esc(f.file.name) + '">' + opcionesCuentaFichero(f.cuenta) + '</select>' : '') +
+          '<button class="imp-x" data-quitar="' + i + '" aria-label="Quitar">×</button></div>';
+      }).join("");
+      document.getElementById("impLeerWrap").style.display = ficherosElegidos.length ? "" : "none";
+      document.getElementById("impLeer").textContent = ficherosElegidos.length > 1 ? "Leer " + ficherosElegidos.length + " extractos" : "Leer extracto";
+    }
+
+    document.getElementById("impFiles").addEventListener("change", function (ev) {
+      Array.prototype.forEach.call(ev.target.files || [], function (f) {
+        ficherosElegidos.push({ file: f, cuenta: adivinarCuenta(f.name) || "__auto" });
+      });
+      this.value = "";
+      document.getElementById("impErr").style.display = "none";
+      pintarLista();
+    });
+    document.getElementById("impFileList").addEventListener("change", function (ev) {
+      var s = ev.target.closest("[data-fi]");
+      if (s) ficherosElegidos[+s.getAttribute("data-fi")].cuenta = s.value;
+    });
+    document.getElementById("impFileList").addEventListener("click", function (ev) {
+      var q = ev.target.closest("[data-quitar]");
+      if (!q) return;
+      ficherosElegidos.splice(+q.getAttribute("data-quitar"), 1);
+      pintarLista();
+    });
+    document.getElementById("impLeer").addEventListener("click", leerFicherosElegidos);
+
     document.getElementById("procPaste").addEventListener("click", function () {
       var txt = document.getElementById("pasteArea").value;
       var selC = document.getElementById("pasteCuenta");
-      cuentaLote = selC ? selC.value : "";
-      var list = parsePasted(txt);
-      if (list.length === 0) { document.getElementById("pasteErr").style.display = "block"; return; }
-      if (list.length === 1) {
-        var x = list[0];
-        openModal({ amount: x.amount, date: x.date, note: x.note, categoryId: x.categoryId, kind: x.kind, cuenta: cuentaLote,
-          statusHTML: '<div class="scan-status" style="background:var(--income-soft);color:var(--income-ink)"><div>✓ Revisa y guarda.</div></div>' });
-      } else {
-        openMultiReview(list);
-      }
-    });
-    document.getElementById("csvInput").addEventListener("change", function (ev) {
-      var f = ev.target.files && ev.target.files[0];
-      this.value = "";
-      if (!f) return;
-      var lector = new FileReader();
-      lector.onload = function () {
-        var lista;
-        try { lista = importarCSV(String(lector.result)); }
-        catch (err) { console.error("importarCSV", err); lista = []; }
-        if (!lista || lista.length === 0) {
-          var e = document.getElementById("pasteErr");
-          e.textContent = "No pude leer ese fichero. ¿Es un CSV exportado por la app?";
-          e.style.display = "block";
-          return;
-        }
-        cuentaLote = "";        // en un CSV cada fila trae ya su propia cuenta
-        openMultiReview(lista);
-      };
-      lector.onerror = function () { toast("No se pudo leer el fichero"); };
-      lector.readAsText(f, "utf-8");
-    });
-
-    setTimeout(function () { var a = document.getElementById("pasteArea"); if (a) a.focus(); }, 250);
-  }
-
-  // ---------- Importar CSV ----------
-  // Lee un CSV exportado por la app (o cualquiera con cabecera parecida) y lo
-  // manda a la misma pantalla de revisión que el pegado, con su antiduplicados.
-  function parseCSV(texto, sep) {
-    var filas = [], fila = [], campo = "", enComillas = false;
-    for (var i = 0; i < texto.length; i++) {
-      var ch = texto.charAt(i);
-      if (enComillas) {
-        if (ch === '"') {
-          if (texto.charAt(i + 1) === '"') { campo += '"'; i++; }  // comilla escapada
-          else enComillas = false;
-        } else campo += ch;
-      } else if (ch === '"') { enComillas = true; }
-      else if (ch === sep) { fila.push(campo); campo = ""; }
-      else if (ch === "\n") { fila.push(campo); filas.push(fila); fila = []; campo = ""; }
-      else if (ch !== "\r") { campo += ch; }
-    }
-    if (campo !== "" || fila.length) { fila.push(campo); filas.push(fila); }
-    return filas.filter(function (f) { return f.some(function (c) { return c.trim() !== ""; }); });
-  }
-
-  function importarCSV(texto) {
-    if (texto.charCodeAt(0) === 0xFEFF) texto = texto.slice(1);   // quitar BOM
-    var primeraLinea = texto.split("\n")[0] || "";
-    // El separador se deduce de la cabecera: si no, un importe como "23,40"
-    // partiría la fila por la mitad.
-    var sep = (primeraLinea.split(";").length > primeraLinea.split(",").length) ? ";" : ",";
-
-    var filas = parseCSV(texto, sep);
-    if (filas.length < 2) return [];
-
-    var cabecera = filas[0].map(function (h) { return sinAcentos(h).replace(/[^a-z0-9]/g, ""); });
-    function col(nombre) { return cabecera.indexOf(nombre); }
-    var iFecha = col("fecha"), iTipo = col("tipomov"), iCatId = col("categoriaid"),
-        iCat = col("categoria"), iCuenta = col("cuenta"), iNota = col("concepto"),
-        iImp = col("importeeur"), iReemb = col("reembolsable"), iReembdo = col("reembolsado");
-    if (iImp < 0) iImp = col("importe");
-    if (iFecha < 0 || iImp < 0) return [];   // sin fecha e importe no hay nada que hacer
-
-    // Para poder mapear categorías por su nombre visible
-    var porNombre = {};
-    CATS.forEach(function (c) { porNombre[sinAcentos(c.label)] = c.id; });
-
-    var out = [];
-    filas.slice(1).forEach(function (f) {
-      var amt = parseAmount(f[iImp]);
-      if (isNaN(amt) || amt <= 0) return;
-      var fecha = (f[iFecha] || "").trim();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return;
-      var kind = (iTipo > -1 && sinAcentos(f[iTipo]) === "ingreso") ? "ingreso" : "gasto";
-
-      var catId = null;
-      if (iCatId > -1 && f[iCatId] && CAT_MAP[f[iCatId].trim()]) catId = f[iCatId].trim();
-      else if (iCat > -1 && porNombre[sinAcentos(f[iCat])]) catId = porNombre[sinAcentos(f[iCat])];
-
-      out.push({
-        amount: Math.abs(amt),
-        date: fecha,
-        note: iNota > -1 ? (f[iNota] || "").trim() : "",
-        kind: kind,
-        cuenta: iCuenta > -1 ? (f[iCuenta] || "").trim() : "",
-        reembolsable: iReemb > -1 && sinAcentos(f[iReemb]) === "si",
-        reembolsado: iReembdo > -1 && sinAcentos(f[iReembdo]) === "si",
-        categoryId: kind === "ingreso" ? "otros" : (catId || "sin_clasificar")
+      var cuenta = selC ? selC.value : "";
+      movimientosDeTexto(txt, "texto", false).then(function (r) {
+        if (!r.lista.length) { mostrarErrorImport("No reconocí ningún movimiento en el texto. Prueba con el fichero del banco o con las instrucciones para tu IA."); return; }
+        r.lista.forEach(function (x) { if (!x.cuenta) x.cuenta = cuenta; });
+        openMultiReview(r.lista, []);
       });
     });
-    return out;
+    document.getElementById("copiarIA").addEventListener("click", copiarInstruccionesIA);
+  }
+
+  function mostrarErrorImport(msg) {
+    var e = document.getElementById("impErr");
+    if (!e) { toast(msg); return; }
+    e.innerHTML = msg;
+    e.style.display = "block";
+  }
+
+  function leerFicherosElegidos() {
+    var btn = document.getElementById("impLeer");
+    btn.disabled = true;
+    var hayPDF = ficherosElegidos.some(function (f) { return /\.pdf$/i.test(f.file.name); });
+    btn.textContent = hayPDF ? "Leyendo… (la primera vez tarda un poco)" : "Leyendo…";
+    var todos = [], avisos = [];
+    var cola = ficherosElegidos.slice();
+    function siguiente() {
+      if (!cola.length) return Promise.resolve();
+      var f = cola.shift();
+      return leerFichero(f.file).then(function (r) {
+        if (r.error) { avisos.push("<b>" + esc(f.file.name) + "</b>: " + esc(r.error)); return; }
+        if (!r.lista.length) { avisos.push("<b>" + esc(f.file.name) + "</b>: no encontré movimientos. Prueba con el CSV del banco o con las instrucciones para tu IA."); return; }
+        var cuenta = f.cuenta === "__auto" ? adivinarCuenta(f.file.name + " " + (r.texto || "").slice(0, 3000)) : f.cuenta;
+        r.lista.forEach(function (x) { if (!x.cuenta) x.cuenta = cuenta; x.origenFichero = f.file.name; });
+        todos = todos.concat(r.lista);
+        if (r.aviso && r.aviso !== "Cancelado") avisos.push("<b>" + esc(f.file.name) + "</b>: " + esc(r.aviso));
+      }, function (err) {
+        console.error("leerFichero", err);
+        avisos.push("<b>" + esc(f.file.name) + "</b>: no se pudo leer" + (/pdf/i.test(String(err)) ? " el PDF (¿hay conexión?)" : "") + ".");
+      }).then(siguiente);
+    }
+    siguiente().then(function () {
+      if (!todos.length) {
+        // Puede que la hoja ya no sea esta (asistente de columnas): se vuelve a abrir
+        if (!document.getElementById("impErr")) openPasteSheet();
+        mostrarErrorImport(avisos.join("<br>") || "No encontré movimientos.");
+        var b = document.getElementById("impLeer"); if (b) { b.disabled = false; b.textContent = "Leer extracto"; }
+        return;
+      }
+      openMultiReview(todos, avisos);
+    });
+  }
+
+  // Asistente: «¿qué columna es la fecha, el importe, el concepto?». Se usa
+  // cuando no se reconocen las cabeceras. La elección se recuerda para ese banco.
+  function pedirMapeo(an, nombre) {
+    return new Promise(function (resolve) {
+      var opts = function (sel) {
+        return '<option value="-1">(ninguna)</option>' + an.cab.map(function (h, i) {
+          var ej = an.filas.slice(0, 2).map(function (f) { return f[i] || ""; }).join(" · ");
+          return '<option value="' + i + '"' + (i === sel ? " selected" : "") + '>' + esc((h || "Columna " + (i + 1)) + (ej ? " — " + ej : "")).slice(0, 70) + '</option>';
+        }).join("");
+      };
+      var m = an.mapa;
+      var campos = [["fecha", "Fecha"], ["concepto", "Concepto / comercio"], ["importe", "Importe (con signo)"], ["cargo", "…o Cargo / gasto"], ["abono", "…y Abono / ingreso"]];
+      var sheet = document.getElementById("sheet");
+      sheet.innerHTML = '<div class="grab"></div><h2>¿Qué es cada columna?</h2>' +
+        '<div class="cat-hint">No reconozco el formato de <b>' + esc(nombre) + '</b>. Dime qué columna es cada cosa y me lo apunto para la próxima vez.</div>' +
+        campos.map(function (c) {
+          return '<div class="field"><label for="map_' + c[0] + '">' + c[1] + '</label><select id="map_' + c[0] + '" class="txt-input">' + opts(m[c[0]]) + '</select></div>';
+        }).join("") +
+        '<div id="mapErr" class="note-err" style="display:none">Hace falta al menos la fecha y el importe (o cargo/abono).</div>' +
+        '<div class="sheet-actions"><button class="btn btn-ghost" id="mapNo" style="flex:1">Saltar</button><button class="btn save-btn" id="mapSi">Seguir</button></div>';
+      document.getElementById("mapNo").addEventListener("click", function () { resolve(null); });
+      document.getElementById("mapSi").addEventListener("click", function () {
+        var nuevo = {};
+        Object.keys(an.mapa).forEach(function (k) { nuevo[k] = an.mapa[k]; });
+        campos.forEach(function (c) { nuevo[c[0]] = +document.getElementById("map_" + c[0]).value; });
+        if (nuevo.fecha < 0 || (nuevo.importe < 0 && nuevo.cargo < 0 && nuevo.abono < 0)) {
+          document.getElementById("mapErr").style.display = "block"; return;
+        }
+        guardarPlantilla(an.huella, nuevo);
+        resolve(nuevo);
+      });
+    });
+  }
+
+  // ---------- Instrucciones para la IA de cada uno ----------
+  function textoInstruccionesIA() {
+    var cats = catsParaElegir(null).map(function (c) { return "  " + c.id + " = " + c.label; }).join("\n");
+    var cuentas = (perfil.cuentas || []).length ? " (" + perfil.cuentas.join(", ") + ")" : "";
+    return "Quiero pasar un extracto de mi banco a mi app de gastos. Te adjunto el extracto (PDF, foto o texto).\n" +
+      "Devuélveme SOLO un bloque CSV, sin explicaciones, con esta cabecera exacta:\n" +
+      "Fecha;Tipo_mov;CategoriaId;Concepto;Importe_EUR\n\n" +
+      "Reglas:\n" +
+      "- Una línea por movimiento. No incluyas saldos, totales ni cabeceras del banco.\n" +
+      "- Fecha en formato AAAA-MM-DD.\n" +
+      "- Tipo_mov: gasto si sale dinero, ingreso si entra.\n" +
+      "- Importe_EUR siempre en positivo, con coma decimal (ejemplo: 23,40).\n" +
+      "- Concepto: nombre corto del comercio o de la persona. Si hay un prefijo de pasarela antes de un asterisco (CCV*, SUMUP*, PAYPAL*…), el comercio es lo que va DESPUÉS del asterisco.\n" +
+      "- Quita los cargos que luego se anulan con su devolución, y los traspasos entre mis propias cuentas" + cuentas + ".\n" +
+      "- CategoriaId: usa exactamente uno de estos ids (lo de la izquierda). Para los ingresos usa otros. Si dudas, sin_clasificar.\n" +
+      cats + "\n";
+  }
+  function copiarInstruccionesIA() {
+    var txt = textoInstruccionesIA();
+    function hecho() { toast("Instrucciones copiadas ✓ Pégalas en tu IA"); }
+    function aMano() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); hecho(); } catch (e) { toast("No se pudo copiar"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(hecho, aMano);
+    else aMano();
+  }
+
+  // ---------- Revisión antes de guardar ----------
+  var rev = null;   // { items: [...], filtro, avisos }
+
+  var ESTADOS = {
+    nuevo:     { txt: "" },
+    dup:       { txt: "✓ Ya guardado" },
+    posible:   { txt: "≈ Posible duplicado" },
+    traspaso:  { txt: "⇄ Traspaso entre tus cuentas" },
+    anulacion: { txt: "↺ Se anula con su devolución" }
+  };
+
+  function prepararLote(lista) {
+    var porNombre = {};
+    CATS.forEach(function (c) { porNombre[sinAcentos(c.label)] = c.id; });
+    var ctx = ctxClasificar();
+    var items = lista.map(function (x) {
+      var it = {
+        amount: Math.round(Math.abs(x.amount) * 100) / 100, date: x.date, kind: x.kind === "ingreso" ? "ingreso" : "gasto",
+        note: (x.note || "").trim(), notaBanco: x.notaBanco || x.note || "", cuenta: x.cuenta || "",
+        reembolsable: !!x.reembolsable, reembolsado: !!x.reembolsado, sinFecha: !!x.sinFecha,
+        categoryId: null, origen: null
+      };
+      if (it.kind === "ingreso") it.categoryId = "otros";
+      else if (x.categoryId && CAT_MAP[x.categoryId] && x.categoryId !== "sin_clasificar") { it.categoryId = x.categoryId; it.origen = "fichero"; }
+      else if (x.categoriaNombre && porNombre[sinAcentos(x.categoriaNombre)]) { it.categoryId = porNombre[sinAcentos(x.categoriaNombre)]; it.origen = "fichero"; }
+      else { var c = Importador.clasificar(it.notaBanco || it.note, ctx); it.categoryId = c.categoryId; it.origen = c.origen; }
+      return it;
+    });
+    var dups = Importador.marcarDuplicados(items, expenses);
+    var trasp = Importador.detectarTraspasos(items);
+    var anul = Importador.detectarAnulaciones(items);
+    items.forEach(function (it, i) {
+      it.estado = dups[i].estado;
+      if (it.estado !== "dup") {
+        if (trasp[i]) it.estado = "traspaso";
+        else if (anul[i]) it.estado = "anulacion";
+      }
+      it.incluir = it.estado === "nuevo";
+    });
+    // Ordenados por fecha, lo más reciente arriba
+    return items.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  }
+
+  function openMultiReview(lista, avisos) {
+    editingId = null;
+    rev = { items: prepararLote(lista), filtro: "anadir", avisos: avisos || [] };
+    pintarRevision();
+  }
+
+  function filtroRev(it) {
+    switch (rev.filtro) {
+      case "anadir": return it.incluir;
+      case "sincat": return it.kind === "gasto" && it.categoryId === "sin_clasificar";
+      case "posible": return it.estado === "posible";
+      case "dup": return it.estado === "dup";
+      case "otros": return it.estado === "traspaso" || it.estado === "anulacion";
+      default: return true;
+    }
+  }
+
+  function filaRevision(it, i) {
+    var est = ESTADOS[it.estado] || ESTADOS.nuevo;
+    var sinCat = it.kind === "gasto" && it.categoryId === "sin_clasificar";
+    var hayCuentas = perfil.cuentas && perfil.cuentas.length;
+    var pistas = [];
+    if (est.txt) pistas.push('<span class="rv-tag rv-' + it.estado + '">' + est.txt + '</span>');
+    if (sinCat) pistas.push('<span class="rv-tag rv-sincat">⚠ No sé de qué es</span>');
+    if (it.origen === "historial") pistas.push('<span class="rv-tag rv-auto">Como otras veces</span>');
+    if (it.origen === "regla") pistas.push('<span class="rv-tag rv-auto">Por tu regla</span>');
+    if (it.sinFecha) pistas.push('<span class="rv-tag rv-sincat">⚠ Sin fecha: revísala</span>');
+    var banco = it.notaBanco && sinAcentos(it.notaBanco) !== sinAcentos(it.note) ? '<div class="rv-banco">' + esc(it.notaBanco) + '</div>' : '';
+    return '<div class="rv' + (it.incluir ? "" : " rv-off") + (sinCat && it.incluir ? " rv-warn" : "") + '" data-i="' + i + '">' +
+      '<label class="rv-chk"><input type="checkbox" data-f="incluir"' + (it.incluir ? " checked" : "") + ' aria-label="Añadir este movimiento"></label>' +
+      '<div class="rv-body">' +
+      (pistas.length ? '<div class="rv-tags">' + pistas.join("") + '</div>' : '') +
+      '<div class="rv-l1">' +
+      '<input class="rv-note" data-f="note" aria-label="Concepto" placeholder="¿De qué es?" value="' + esc(it.note) + '">' +
+      '<button type="button" class="rv-kind ' + it.kind + '" data-f="kind" aria-label="Cambiar entre gasto e ingreso" title="Gasto / ingreso">' + (it.kind === "ingreso" ? "+" : "−") + '</button>' +
+      '<input class="rv-amt" data-f="amount" aria-label="Importe" inputmode="decimal" value="' + it.amount.toFixed(2).replace(".", ",") + '">' +
+      '</div>' +
+      '<div class="rv-l2">' +
+      (it.kind === "ingreso"
+        ? '<div class="rv-ing">Ingreso</div>'
+        : '<select data-f="cat" aria-label="Categoría">' + catOptions(it.categoryId) + '</select>') +
+      '<input class="rv-date" data-f="date" type="date" aria-label="Fecha" value="' + esc(it.date) + '">' +
+      (hayCuentas ? '<select class="rv-cta" data-f="cuenta" aria-label="Cuenta">' + cuentaOptions(it.cuenta) + '</select>' : '') +
+      '</div>' + banco +
+      '<div class="rv-sug" hidden></div>' +
+      '</div></div>';
+  }
+
+  function contarRev() {
+    var c = { anadir: 0, sincat: 0, posible: 0, dup: 0, otros: 0, todos: rev.items.length };
+    rev.items.forEach(function (it) {
+      if (it.incluir) c.anadir++;
+      if (it.kind === "gasto" && it.categoryId === "sin_clasificar") c.sincat++;
+      if (it.estado === "posible") c.posible++;
+      if (it.estado === "dup") c.dup++;
+      if (it.estado === "traspaso" || it.estado === "anulacion") c.otros++;
+    });
+    return c;
+  }
+
+  function pintarChips() {
+    var c = contarRev();
+    var defs = [["anadir", "Para añadir"], ["sincat", "Sin clasificar"], ["posible", "Posibles duplicados"], ["dup", "Ya guardados"], ["otros", "Traspasos y anulaciones"], ["todos", "Todos"]];
+    document.getElementById("rvChips").innerHTML = defs.filter(function (d) { return c[d[0]] > 0 || d[0] === "anadir" || d[0] === rev.filtro; }).map(function (d) {
+      return '<button type="button" class="rv-chip' + (rev.filtro === d[0] ? " on" : "") + '" data-filtro="' + d[0] + '">' + d[1] + ' <b>' + c[d[0]] + '</b></button>';
+    }).join("");
+    var btn = document.getElementById("rvGuardar");
+    btn.disabled = c.anadir === 0;
+    btn.textContent = c.anadir ? "Añadir " + c.anadir + (c.anadir === 1 ? " movimiento" : " movimientos") : "Nada que añadir";
+    var gasto = 0, ingreso = 0;
+    rev.items.forEach(function (it) { if (it.incluir) { if (it.kind === "gasto") gasto += it.amount; else ingreso += it.amount; } });
+    document.getElementById("rvResumen").innerHTML = c.todos + " leídos · se añadirán <b style=\"color:var(--expense)\">" + eur(gasto) + "</b> de gastos y <b style=\"color:var(--income)\">" + eur(ingreso) + "</b> de ingresos";
+  }
+
+  function pintarListaRev() {
+    var html = "";
+    rev.items.forEach(function (it, i) { if (filtroRev(it)) html += filaRevision(it, i); });
+    document.getElementById("rvList").innerHTML = html || '<div class="rv-vacio">Nada en este grupo.</div>';
+  }
+
+  function pintarRevision() {
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML =
+      '<div class="grab"></div>' +
+      '<h2>Revisar movimientos</h2>' +
+      (rev.avisos.length ? '<div class="rv-avisos">' + rev.avisos.join("<br>") + '</div>' : '') +
+      '<div class="rev-count" id="rvResumen"></div>' +
+      '<div class="rv-chips" id="rvChips"></div>' +
+      '<div class="cat-hint" style="margin-bottom:10px">Marca ☑ lo que quieres guardar. Los posibles duplicados, traspasos y anulaciones salen desmarcados: revísalos y márcalos si sí van.</div>' +
+      '<div id="rvList"></div>' +
+      '<div class="sheet-actions rv-actions"><button class="btn save-btn" id="rvGuardar" style="flex:1"></button></div>';
+    document.getElementById("modal").classList.remove("hidden");
+    pintarListaRev();
+    pintarChips();
+
+    document.getElementById("rvChips").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-filtro]");
+      if (!b) return;
+      rev.filtro = b.getAttribute("data-filtro");
+      pintarListaRev(); pintarChips();
+    });
+    var lista = document.getElementById("rvList");
+    lista.addEventListener("change", cambioEnRevision);
+    lista.addEventListener("input", function (ev) {
+      var f = ev.target.getAttribute("data-f");
+      if (f === "note" || f === "amount") cambioEnRevision(ev);
+    });
+    lista.addEventListener("click", function (ev) {
+      var k = ev.target.closest('[data-f="kind"]');
+      if (k) {
+        var it = rev.items[+k.closest(".rv").getAttribute("data-i")];
+        it.kind = it.kind === "gasto" ? "ingreso" : "gasto";
+        it.categoryId = it.kind === "ingreso" ? "otros" : Importador.clasificar(it.notaBanco || it.note, ctxClasificar()).categoryId;
+        repintarFila(k.closest(".rv"));
+        pintarChips();
+        return;
+      }
+      var ap = ev.target.closest("[data-aplicar]");
+      if (ap) { aplicarAParecidos(+ap.getAttribute("data-aplicar"), false); return; }
+      var rec = ev.target.closest("[data-recordar]");
+      if (rec) { aplicarAParecidos(+rec.getAttribute("data-recordar"), true); return; }
+    });
+    document.getElementById("rvGuardar").addEventListener("click", guardarRevision);
+  }
+
+  function repintarFila(fila) {
+    var i = +fila.getAttribute("data-i");
+    var tmp = document.createElement("div");
+    tmp.innerHTML = filaRevision(rev.items[i], i);
+    fila.parentNode.replaceChild(tmp.firstChild, fila);
+  }
+
+  function claveParecidos(it) {
+    return Importador.claveConcepto(it.notaBanco || it.note).split(" ").slice(0, 2).join(" ");
+  }
+
+  function cambioEnRevision(ev) {
+    var fila = ev.target.closest(".rv");
+    if (!fila) return;
+    var i = +fila.getAttribute("data-i"), it = rev.items[i];
+    var f = ev.target.getAttribute("data-f");
+    if (f === "incluir") {
+      it.incluir = ev.target.checked;
+      fila.classList.toggle("rv-off", !it.incluir);
+      fila.classList.toggle("rv-warn", it.incluir && it.kind === "gasto" && it.categoryId === "sin_clasificar");
+    }
+    else if (f === "note") it.note = ev.target.value;
+    else if (f === "amount") { var a = Importador.leerImporte(ev.target.value); if (!isNaN(a)) it.amount = Math.abs(a); }
+    else if (f === "date") { if (ev.target.value) { it.date = ev.target.value; it.sinFecha = false; } }
+    else if (f === "cuenta") it.cuenta = ev.target.value;
+    else if (f === "cat") {
+      it.categoryId = ev.target.value; it.origen = "mano";
+      fila.classList.toggle("rv-warn", it.incluir && it.categoryId === "sin_clasificar");
+      ofrecerParecidos(fila, i);
+    }
+    if (f !== "note") pintarChips();
+  }
+
+  // Al cambiar la categoría de una fila, ofrece aplicarla a las parecidas y
+  // recordarla para siempre.
+  function ofrecerParecidos(fila, i) {
+    var it = rev.items[i], clave = claveParecidos(it);
+    var sug = fila.querySelector(".rv-sug");
+    if (!clave || it.categoryId === "sin_clasificar") { sug.hidden = true; return; }
+    var n = rev.items.filter(function (o, j) { return j !== i && o.kind === "gasto" && claveParecidos(o) === clave && o.categoryId !== it.categoryId; }).length;
+    if (!n && !reglasDisponibles) { sug.hidden = true; return; }
+    sug.innerHTML = (n ? '<button type="button" class="rv-sugbtn" data-aplicar="' + i + '">Aplicar a ' + n + (n === 1 ? " parecido" : " parecidos") + '</button>' : '') +
+      (reglasDisponibles ? '<button type="button" class="rv-sugbtn" data-recordar="' + i + '">Recordar siempre «' + esc(clave) + '»</button>' : '');
+    sug.hidden = false;
+  }
+
+  function aplicarAParecidos(i, recordar) {
+    var it = rev.items[i], clave = claveParecidos(it);
+    rev.items.forEach(function (o, j) {
+      if (j !== i && o.kind === "gasto" && claveParecidos(o) === clave) { o.categoryId = it.categoryId; o.origen = recordar ? "regla" : "mano"; }
+    });
+    if (recordar) {
+      var previa = reglas.filter(function (r) { return r.patron === clave; })[0];
+      reglas = reglas.filter(function (r) { return r.patron !== clave; }).concat([{ patron: clave, categoryId: it.categoryId }]);
+      saveRegla(clave, it.categoryId).then(function (ok) {
+        if (ok) { toast("Apuntado: «" + clave + "» → " + cat(it.categoryId).label); return; }
+        reglas = reglas.filter(function (r) { return r.patron !== clave; });
+        if (previa) reglas.push(previa);
+        avisoFallo("guardar la regla");
+      });
+    }
+    pintarListaRev(); pintarChips();
+  }
+
+  function guardarRevision() {
+    var aGuardar = rev.items.filter(function (it) { return it.incluir && it.amount > 0; }).map(function (it) {
+      return {
+        id: uid(), amount: Math.round(it.amount * 100) / 100,
+        categoryId: it.kind === "ingreso" ? "otros" : (it.categoryId || "sin_clasificar"),
+        note: (it.note || "").trim(), date: it.date || todayISO(), kind: it.kind, cuenta: it.cuenta || "",
+        reembolsable: it.reembolsable, reembolsado: it.reembolsado, createdAt: Date.now()
+      };
+    });
+    if (!aGuardar.length) { toast("No hay nada marcado para añadir"); return; }
+    var btn = document.getElementById("rvGuardar");
+    btn.disabled = true;
+    // Se guarda en tandas de 500 para no mandar una petición enorme. Si una
+    // tanda falla, las anteriores ya están guardadas y se dice exactamente cuántas.
+    var TANDA = 500, guardados = 0;
+    function tanda(desde) {
+      if (desde >= aGuardar.length) return Promise.resolve(true);
+      var trozo = aGuardar.slice(desde, desde + TANDA);
+      btn.textContent = "Guardando " + Math.min(desde + trozo.length, aGuardar.length) + " de " + aGuardar.length + "…";
+      return saveExpenses(trozo).then(function (ok) {
+        if (!ok) return false;
+        guardados += trozo.length;
+        expenses = expenses.concat(trozo);
+        return tanda(desde + TANDA);
+      });
+    }
+    tanda(0).then(function (todoBien) {
+      var ultimo = aGuardar[0].date;
+      var d = new Date(ultimo + "T00:00:00");
+      viewYear = d.getFullYear(); viewMonth = d.getMonth();
+      if (todoBien) {
+        rev = null;
+        closeModal(); render();
+        toast(guardados + (guardados === 1 ? " movimiento añadido ✓" : " movimientos añadidos ✓"));
+        return;
+      }
+      render();
+      // Se quitan de la revisión los que sí se guardaron, para poder reintentar el resto
+      var yaIds = guardados;
+      var marcados = 0;
+      rev.items.forEach(function (it) { if (it.incluir && it.amount > 0 && marcados < yaIds) { it.incluir = false; it.estado = "dup"; marcados++; } });
+      pintarListaRev(); pintarChips();
+      btn.disabled = false;
+      avisoFallo(guardados ? "guardar todo (se guardaron " + guardados + " de " + aGuardar.length + ")" : "guardar los movimientos");
+    });
+  }
+
+  // Hoja con las reglas de clasificación, para poder borrar las que sobren.
+  function openReglasSheet() {
+    var sheet = document.getElementById("sheet");
+    var filas = reglas.slice().sort(function (a, b) { return a.patron < b.patron ? -1 : 1; }).map(function (r) {
+      var c = cat(r.categoryId);
+      return '<div class="item"><div class="ico" style="background:' + esc(c.color) + '22">' + esc(c.emoji) + '</div>' +
+        '<div class="mid"><div class="t">«' + esc(r.patron) + '»</div><div class="s">→ ' + esc(c.label) + '</div></div>' +
+        '<button class="imp-x" data-borrar-regla="' + esc(r.patron) + '" aria-label="Borrar regla">×</button></div>';
+    }).join("");
+    sheet.innerHTML = '<div class="grab"></div><h2>Reglas de clasificación</h2>' +
+      '<div class="cat-hint">Al importar, si el concepto contiene el texto de la izquierda, el gasto va a esa categoría. Se crean desde la revisión con «Recordar siempre».</div>' +
+      '<div id="reglasList">' + (filas || '<div class="rv-vacio">Aún no tienes reglas.</div>') + '</div>';
+    document.getElementById("modal").classList.remove("hidden");
+    document.getElementById("reglasList").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-borrar-regla]");
+      if (!b) return;
+      var patron = b.getAttribute("data-borrar-regla");
+      var copia = reglas.slice();
+      reglas = reglas.filter(function (r) { return r.patron !== patron; });
+      openReglasSheet();
+      deleteRegla(patron).then(function (ok) { if (!ok) { reglas = copia; openReglasSheet(); avisoFallo("borrar la regla"); } });
+    });
   }
 
   // ---------- CSV export ----------
@@ -3126,11 +4090,16 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
     expenses.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
       var c = cat(e.categoryId);
       rows.push([e.date, (e.kind === "ingreso" ? "ingreso" : "gasto"), e.categoryId, c.label, c.type,
-                 (e.cuenta || ""), (e.note || "").replace(/"/g, "'"), String(e.amount).replace(".", ","),
+                 (e.cuenta || ""), (e.note || ""), String(e.amount).replace(".", ","),
                  (e.reembolsable ? "si" : "no"), (e.reembolsado ? "si" : "no")]);
     });
     var csv = rows.map(function (r) {
-      return r.map(function (cell) { return '"' + cell + '"'; }).join(";");
+      return r.map(function (cell) {
+        // Una celda que empieza por = + - @ la ejecutaría Excel como fórmula
+        var c = String(cell);
+        if (/^[=+\-@]/.test(c) && isNaN(Number(c.replace(",", ".")))) c = "'" + c;
+        return '"' + c.replace(/"/g, '""') + '"';
+      }).join(";");
     }).join("\n");
     var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
     var url = URL.createObjectURL(blob);

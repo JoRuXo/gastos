@@ -42,3 +42,6 @@ volumes/
 .idea/
 *.swp
 *.swo
+
+# Extractos de muestra del banco (datos reales: nunca al repositorio)
+muestras/

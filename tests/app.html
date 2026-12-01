@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App con Supabase falso — Mis Gastos</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  #barra { padding: 8px 12px; background: #111; color: #fff; font-size: 13px; }
+  iframe { width: 100%; height: calc(100vh - 36px); border: 0; }
+</style>
+</head>
+<body>
+<div id="barra">Prueba de la app con un Supabase <b>falso</b> en memoria (no toca datos reales). 1.500 movimientos de ejemplo para probar la paginación.</div>
+<iframe id="app"></iframe>
+<script>
+// Supabase falso: guarda las tablas en memoria y entiende las consultas que usa la app.
+var FAKE = String(function () {
+  var hoy = new Date();
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var tablas = { gastos: [], deudas: [], perfiles: [{ user_id: "u1", ciudad: "Aalsmeer", etapa_nombre: "", etapa_inicio: null, cuentas: ["Santander", "Trade Republic"] }],
+    fijos: [], presupuestos: [], categorias: [], reglas: [] };
+  var comercios = [["Mercadona Valencia", "super"], ["Albert Heijn Aalsmeer", "super"], ["Bar Lola", "comer"], ["Netflix", "suscripciones"], ["OVpay", "transporte"]];
+  for (var i = 0; i < 1500; i++) {
+    var d = new Date(hoy); d.setDate(d.getDate() - Math.floor(i / 3) - 2);
+    var c = comercios[i % comercios.length];
+    tablas.gastos.push({ id: "g" + i, user_id: "u1", amount: Math.round((3 + (i * 7.31) % 60) * 100) / 100, category_id: c[1], note: c[0],
+      date: iso(d), kind: "gasto", cuenta: "Santander", reembolsable: false, reembolsado: false, created_at: new Date().toISOString() });
+  }
+  window.__tablas = tablas;
+  window.__fallarGuardado = false;
+  function consulta(tabla) {
+    var q = { filtros: [], orden: [], rango: null, op: "select", filas: null };
+    var api = {
+      select: function () { return api; },
+      order: function (col, o) { q.orden.push([col, !o || o.ascending !== false]); return api; },
+      range: function (a, b) { q.rango = [a, b]; return api; },
+      limit: function (n) { q.rango = [0, n - 1]; return api; },
+      eq: function (c, v) { q.filtros.push(function (r) { return r[c] === v; }); return api; },
+      gte: function (c, v) { q.filtros.push(function (r) { return r[c] >= v; }); return api; },
+      lte: function (c, v) { q.filtros.push(function (r) { return r[c] <= v; }); return api; },
+      upsert: function (filas) { q.op = "upsert"; q.filas = [].concat(filas); return api; },
+      delete: function () { q.op = "delete"; return api; },
+      then: function (ok, ko) {
+        var t = tablas[tabla];
+        var res;
+        if (!t) res = { error: { message: "no existe la tabla " + tabla } };
+        else if (q.op === "upsert") {
+          if (window.__fallarGuardado) res = { error: { message: "fallo simulado" } };
+          else {
+            q.filas.forEach(function (f) {
+              var k = f.id ? "id" : (f.patron ? "patron" : (f.cat_id ? "cat_id" : (f.category_id ? "category_id" : "user_id")));
+              var i = t.findIndex(function (r) { return r[k] === f[k]; });
+              f.created_at = f.created_at || new Date().toISOString();
+              if (i > -1) t[i] = Object.assign(t[i], f); else t.push(f);
+            });
+            res = { data: null, error: null };
+          }
+        } else if (q.op === "delete") {
+          tablas[tabla] = t.filter(function (r) { return !q.filtros.every(function (f) { return f(r); }); });
+          res = { data: null, error: null };
+        } else {
+          var filas = t.filter(function (r) { return q.filtros.every(function (f) { return f(r); }); });
+          filas.sort(function (a, b) {
+            for (var i = 0; i < q.orden.length; i++) { var c = q.orden[i][0], asc = q.orden[i][1];
+              if (a[c] < b[c]) return asc ? -1 : 1; if (a[c] > b[c]) return asc ? 1 : -1; }
+            return 0;
+          });
+          // Como Supabase de verdad: nunca más de 1.000 filas por consulta
+          var desde = q.rango ? q.rango[0] : 0, hasta = q.rango ? q.rango[1] : 999;
+          hasta = Math.min(hasta, desde + 999);
+          res = { data: filas.slice(desde, hasta + 1), error: null };
+        }
+        return Promise.resolve(res).then(ok, ko);
+      }
+    };
+    return api;
+  }
+  window.supabase = { createClient: function () {
+    var cb = null;
+    return {
+      from: consulta,
+      auth: {
+        onAuthStateChange: function (f) { cb = f; setTimeout(function () { f("SIGNED_IN", { user: { id: "u1", email: "prueba@ejemplo.test" } }); f("TOKEN_REFRESHED", { user: { id: "u1", email: "prueba@ejemplo.test" } }); }, 50); return { data: { subscription: { unsubscribe: function () {} } } }; },
+        getSession: function () { return Promise.resolve({ data: { session: { user: { id: "u1" } } } }); },
+        signOut: function () { cb && cb("SIGNED_OUT", null); return Promise.resolve({}); },
+        signInWithPassword: function () { return Promise.resolve({ data: {}, error: null }); },
+        signUp: function () { return Promise.resolve({ data: {}, error: null }); },
+        resetPasswordForEmail: function () { return Promise.resolve({ error: null }); },
+        updateUser: function () { return Promise.resolve({ error: null }); }
+      }
+    };
+  } };
+});
+
+fetch("../index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+  html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^"]*"><\/script>/, "<script>(" + FAKE + ")()<\/script>")
+             .replace(/navigator\.serviceWorker\.register\([^)]*\)/, "Promise.resolve()")
+             .replace("<head>", '<head><base href="' + new URL("../", location.href).href + '">');
+  document.getElementById("app").srcdoc = html;
+});
+</script>
+</body>
+</html>
