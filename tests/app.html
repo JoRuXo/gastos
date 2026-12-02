@@ -30,6 +30,11 @@ var FAKE = String(function () {
     tablas.gastos.push({ id: "g" + i, user_id: "u1", amount: Math.round((3 + (i * 7.31) % 60) * 100) / 100, category_id: c[1], note: c[0],
       date: iso(d), kind: "gasto", cuenta: "Santander", reembolsable: false, reembolsado: false, created_at: new Date().toISOString() });
   }
+  // sessionStorage "__vacio" = "1" simula una cuenta recién creada (para ver la bienvenida)
+  if (sessionStorage.getItem("__vacio") === "1") {
+    tablas.gastos = []; tablas.categorias = [];
+    tablas.perfiles = [{ user_id: "u1", ciudad: "", etapa_nombre: "", etapa_inicio: null, cuentas: [] }];
+  }
   window.__tablas = tablas;
   window.__fallarGuardado = false;
   function consulta(tabla) {

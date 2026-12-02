@@ -19,6 +19,9 @@
       try {
         var t = localStorage.getItem("tema");
         if (t === "oscuro" || t === "claro") document.documentElement.setAttribute("data-tema", t);
+        // Si ya hay una sesión guardada, no se enseña el login mientras arranca
+        // (antes aparecía un instante y desaparecía).
+        if (localStorage.getItem("sb-gastos-auth")) document.documentElement.classList.add("con-sesion");
       } catch (e) {}
     })();
   </script>
@@ -220,6 +223,8 @@ body { background: var(--bg); }
   transition: .15s; position: relative; z-index: 1; user-select: none; -webkit-user-select: none;
 }
 .month-nav button:active { transform: scale(.9); background: var(--line); }
+/* Zona táctil de 44 px sin cambiar el aspecto del botón */
+.month-nav button::after { content: ""; position: absolute; inset: -7px; }
 .hero .total-lbl { font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
 .hero .total {
   font-family: 'Fraunces', serif; font-weight: 700; font-size: 44px; line-height: 1.05;
@@ -486,6 +491,16 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
   border-bottom: 1px solid var(--line); padding: 8px 14px; font-size: 12.5px; text-align: center;
 }
 .offline-bar.show { display: block; }
+.wiz-dots { display: flex; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+.wiz-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.wiz-dots span.on { background: var(--primary); width: 20px; border-radius: 4px; }
+.wiz-paso { text-align: center; font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+.wiz-sub { font-size: 13.5px; color: var(--muted); margin: -4px 0 16px; line-height: 1.45; }
+.wiz-op { font-weight: 400; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.opc { font-weight: 400; text-transform: none; letter-spacing: 0; }
+/* Foco visible al usar el teclado (no al tocar con el dedo) */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ===================================================================
    VERSIÓN ORDENADOR — solo se activa en pantallas anchas (920px o más).
@@ -540,6 +555,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
 }
 #recoveryScreen { z-index: 101; }
 #loginScreen.hidden, #recoveryScreen.hidden { display: none; }
+html.con-sesion #loginScreen { display: none; }
 .login-link {
   display: block; width: 100%; margin-top: 14px; padding: 4px;
   background: none; border: none; color: var(--primary); cursor: pointer;
@@ -655,16 +671,16 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
         </div>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="icon-btn" id="accountBtn" title="Mi cuenta">👤</button>
-        <button class="icon-btn" id="exportBtn" title="Exportar">⬇</button>
+        <button class="icon-btn" id="accountBtn" title="Mi cuenta" aria-label="Mi cuenta">👤</button>
+        <button class="icon-btn" id="exportBtn" title="Exportar CSV" aria-label="Exportar copia en CSV">⬇</button>
       </div>
     </div>
 
     <div class="hero">
       <div class="month-nav">
-        <button id="prevMonth">‹</button>
-        <span class="label" id="monthLabel">—</span>
-        <button id="nextMonth">›</button>
+        <button id="prevMonth" aria-label="Mes anterior">‹</button>
+        <span class="label" id="monthLabel" aria-live="polite">—</span>
+        <button id="nextMonth" aria-label="Mes siguiente">›</button>
       </div>
       <div class="total-lbl">Te queda este mes</div>
       <div class="total" id="monthTotal">0,00 €</div>
@@ -679,15 +695,15 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
       <button class="btn btn-primary" id="addBtn"><span class="ic">＋</span> Añadir gasto</button>
     </div>
 
-    <div class="tabs">
-      <button id="tabResumen" class="on">Resumen</button>
-      <button id="tabMov">Movim.</button>
-      <button id="tabCal">Calend.</button>
-      <button id="tabEvol">Evol.</button>
-      <button id="tabDeudas">Deudas</button>
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button id="tabResumen" class="on" role="tab" aria-controls="content">Resumen</button>
+      <button id="tabMov" role="tab" aria-controls="content" aria-label="Movimientos">Movim.</button>
+      <button id="tabCal" role="tab" aria-controls="content" aria-label="Calendario">Calend.</button>
+      <button id="tabEvol" role="tab" aria-controls="content" aria-label="Evolución">Evol.</button>
+      <button id="tabDeudas" role="tab" aria-controls="content">Deudas</button>
     </div>
 
-    <main id="content"></main>
+    <main id="content" role="tabpanel"></main>
 
     <div class="foot">
       <div class="foot-actions">
@@ -709,7 +725,7 @@ select.txt-input { -webkit-appearance: none; appearance: none; background: var(-
     <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Cerrar">✕</button>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="offline-bar" id="offlineBar" role="status"></div>
 </div>
 <script id="importador">
@@ -1539,7 +1555,12 @@ var Importador = (function () {
   }
 
   // ---------- Auth ----------
-  function showLogin() { document.getElementById("loginScreen").classList.remove("hidden"); }
+  function showLogin() {
+    document.documentElement.classList.remove("con-sesion");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+  // Por si Supabase no llega a responder: a los 8 s sin usuario, se enseña el login
+  setTimeout(function () { if (!currentUser) showLogin(); }, 8000);
   function hideLogin() { document.getElementById("loginScreen").classList.add("hidden"); }
   function showRecovery() { document.getElementById("recoveryScreen").classList.remove("hidden"); }
   function hideRecovery() { document.getElementById("recoveryScreen").classList.add("hidden"); }
@@ -1725,6 +1746,7 @@ var Importador = (function () {
           }
           if (faltan.length === 0) guardarCopiaLocal(session.user.id);
           salirModoSinConexion();
+          if (debeVerBienvenida()) openBienvenida();
         });
       } else {
         currentUser = null;
@@ -2227,7 +2249,7 @@ var Importador = (function () {
   function renderMovimientos() {
     var content = document.getElementById("content");
     content.innerHTML =
-      '<div style="margin-bottom:12px"><input id="buscador" class="txt-input" type="search" ' +
+      '<div style="margin-bottom:12px"><input id="buscador" class="txt-input" type="search" aria-label="Buscar movimientos" ' +
       'placeholder="🔍 Buscar concepto, categoría, importe…" value="' + esc(busqueda) + '"></div>' +
       '<div id="movList">' + listaMovimientosHTML() + '</div>';
 
@@ -2570,9 +2592,9 @@ var Importador = (function () {
         '<div class="mid"><div class="t">' + esc(d.persona) + '</div>' +
         '<div class="s">' + (d.note ? esc(d.note) + " · " : "") + shortDate(d.date) + '</div></div>' +
         '<div class="amt" style="color:' + color + '">' + eur(d.amount) + '</div>' +
-        (d.settled ? '' : '<button class="debt-settle" data-settle-id="' + esc(d.id) + '" title="Marcar como pagada">✓</button>') +
-        (d.settled ? '' : '<button class="debt-adjust" data-adjust-id="' + esc(d.id) + '" title="Actualizar importe">±</button>') +
-        '<button class="debt-del" data-del-debt-id="' + esc(d.id) + '" title="Borrar">🗑</button>' +
+        (d.settled ? '' : '<button class="debt-settle" data-settle-id="' + esc(d.id) + '" title="Marcar como pagada" aria-label="Marcar como pagada">✓</button>') +
+        (d.settled ? '' : '<button class="debt-adjust" data-adjust-id="' + esc(d.id) + '" title="Actualizar importe" aria-label="Actualizar importe">±</button>') +
+        '<button class="debt-del" data-del-debt-id="' + esc(d.id) + '" title="Borrar" aria-label="Borrar deuda">🗑</button>' +
         '</div>';
     }
 
@@ -3287,6 +3309,104 @@ var Importador = (function () {
     setTimeout(function () { var l = document.getElementById("ctLabel"); if (l && esNueva) l.focus(); }, 250);
   }
 
+  // ---------- Bienvenida (cuentas nuevas) ----------
+  // Tres pasos, todos opcionales: dónde vives (y etapa), tus bancos, y cómo meter
+  // los gastos. Sale una sola vez por usuario y dispositivo, y solo si la cuenta
+  // está vacía (ni ajustes ni movimientos), así que a quien ya usa la app no le sale.
+  function claveBienvenida() { return "gastos-bienvenida-" + (currentUser ? currentUser.id : ""); }
+  function debeVerBienvenida() {
+    if (!currentUser || !cargaOk.perfil) return false;
+    try { if (localStorage.getItem(claveBienvenida())) return false; } catch (e) { return false; }
+    return expenses.length === 0 && debts.length === 0 && !perfil.ciudad &&
+           !(perfil.cuentas || []).length && !perfil.etapaInicio;
+  }
+  function terminarBienvenida() { try { localStorage.setItem(claveBienvenida(), "1"); } catch (e) {} }
+
+  function openBienvenida(paso, datos) {
+    paso = paso || 1;
+    datos = datos || { ciudad: "", etapaNombre: "", etapaInicio: "", cuentas: "" };
+    var sheet = document.getElementById("sheet");
+    var puntos = '<div class="wiz-dots" aria-hidden="true">' + [1, 2, 3].map(function (n) {
+      return '<span class="' + (n === paso ? "on" : "") + '"></span>';
+    }).join("") + '</div>';
+    var cuerpo = "";
+    if (paso === 1) {
+      cuerpo =
+        '<h2 id="modalTitle">Hola 👋 Vamos a dejar la app a tu medida</h2>' +
+        '<p class="wiz-sub">Son tres pasos y puedes saltarlos todos. Lo podrás cambiar cuando quieras en 👤 Mi cuenta.</p>' +
+        '<div class="field"><label for="wCiudad">¿Dónde vives?</label>' +
+        '<input id="wCiudad" class="txt-input" type="text" placeholder="Ej.: Valencia" autocomplete="address-level2" value="' + esc(datos.ciudad) + '">' +
+        '<div class="cat-hint">Sale debajo del nombre de la app.</div></div>' +
+        '<div class="field"><label for="wEtapaNombre">¿Has empezado una etapa nueva? <span class="opc">(opcional)</span></label>' +
+        '<input id="wEtapaNombre" class="txt-input" type="text" placeholder="Ej.: Holanda" value="' + esc(datos.etapaNombre) + '">' +
+        '<label for="wEtapaInicio" class="sr-only">Fecha en que empezó la etapa</label>' +
+        '<input id="wEtapaInicio" class="date-input" type="date" style="margin-top:8px" value="' + esc(datos.etapaInicio) + '">' +
+        '<div class="cat-hint">Si te has mudado o has cambiado de trabajo, la pestaña <b>Evolución</b> separará lo de antes y lo de después.</div></div>';
+    } else if (paso === 2) {
+      cuerpo =
+        '<h2 id="modalTitle">¿Qué bancos usas?</h2>' +
+        '<p class="wiz-sub">Así sabrás de qué cuenta sale cada movimiento. Si solo usas uno, puedes saltarte este paso.</p>' +
+        '<div class="field"><label for="wCuentas">Tus cuentas <span class="opc">(separadas por comas)</span></label>' +
+        '<input id="wCuentas" class="txt-input" type="text" placeholder="Ej.: BBVA, Revolut, Efectivo" value="' + esc(datos.cuentas) + '"></div>';
+    } else {
+      cuerpo =
+        '<h2 id="modalTitle">¿Cómo quieres meter tus gastos?</h2>' +
+        '<p class="wiz-sub">Puedes combinar las dos formas.</p>' +
+        '<div class="foot-actions">' +
+        '<button type="button" class="foot-link" id="wImportar"><span class="ic">📥</span><span><b>Importar el extracto del banco</b><br>' +
+        '<small class="wiz-op">Sube el PDF o CSV de tu banco. Se lee en tu móvil: los datos del banco no salen de él.</small></span><span class="ch">›</span></button>' +
+        '<button type="button" class="foot-link" id="wMano"><span class="ic">✍️</span><span><b>Apuntarlos a mano</b><br>' +
+        '<small class="wiz-op">Pulsa «Añadir gasto» cada vez que pagues algo.</small></span><span class="ch">›</span></button>' +
+        '</div>';
+    }
+    sheet.innerHTML = '<div class="grab"></div>' + puntos + '<p class="wiz-paso">Paso ' + paso + ' de 3</p>' + cuerpo +
+      (paso < 3
+        ? '<div class="sheet-actions"><button class="btn btn-ghost" id="wSaltar">Saltar</button>' +
+          '<button class="btn save-btn" id="wSiguiente">Siguiente</button></div>'
+        : '<div class="sheet-actions"><button class="btn btn-ghost" id="wAtras">‹ Atrás</button></div>');
+    document.getElementById("modal").classList.remove("hidden");
+
+    function leer() {
+      if (paso === 1) {
+        datos.ciudad = document.getElementById("wCiudad").value.trim();
+        datos.etapaNombre = document.getElementById("wEtapaNombre").value.trim();
+        datos.etapaInicio = document.getElementById("wEtapaInicio").value || "";
+      } else if (paso === 2) {
+        datos.cuentas = document.getElementById("wCuentas").value;
+      }
+    }
+    if (paso < 3) {
+      document.getElementById("wSiguiente").addEventListener("click", function () { leer(); openBienvenida(paso + 1, datos); });
+      document.getElementById("wSaltar").addEventListener("click", function () { openBienvenida(paso + 1, datos); });
+    } else {
+      document.getElementById("wAtras").addEventListener("click", function () { openBienvenida(2, datos); });
+      document.getElementById("wImportar").addEventListener("click", function () { guardarBienvenida(datos); openPasteSheet(); });
+      document.getElementById("wMano").addEventListener("click", function () { guardarBienvenida(datos); closeModal(); openModal(); });
+    }
+    setTimeout(function () { var f = sheet.querySelector("input"); if (f) f.focus(); }, 250);
+  }
+
+  function guardarBienvenida(datos) {
+    terminarBienvenida();
+    var nuevo = {
+      ciudad: datos.ciudad || "",
+      etapaNombre: datos.etapaInicio ? (datos.etapaNombre || "") : "",
+      etapaInicio: datos.etapaInicio || null,
+      cuentas: String(datos.cuentas || "").split(",")
+        .map(function (c) { return c.trim(); })
+        .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; })
+    };
+    if (!nuevo.ciudad && !nuevo.etapaInicio && !nuevo.cuentas.length) return;
+    var antes = perfil;
+    perfil = nuevo;
+    render();
+    savePerfil(nuevo).then(function (ok) {
+      if (ok) return;
+      perfil = antes; render();
+      avisoFallo("guardar tus ajustes");
+    });
+  }
+
   // ---------- Cuenta / cerrar sesión ----------
   function openAccountSheet() {
     var sheet = document.getElementById("sheet");
@@ -3366,7 +3486,7 @@ var Importador = (function () {
   function emptyState() {
     return '<div class="card"><div class="empty"><div class="big">🧾</div>' +
       '<p>Aún no hay movimientos en ' + monthName(viewMonth) + '.</p>' +
-      '<p class="hint">Pulsa <b>Añadir gasto</b>, o <b>Pegar movimientos</b> si tienes el listado del banco.</p></div></div>';
+      '<p class="hint">Pulsa <b>Añadir gasto</b>, o <b>Importar extracto</b> para meter de golpe los de tu banco.</p></div></div>';
   }
 
   function render() {
@@ -3376,11 +3496,16 @@ var Importador = (function () {
     document.getElementById("tabCal").classList.toggle("on", view === "calendario");
     document.getElementById("tabEvol").classList.toggle("on", view === "evolucion");
     document.getElementById("tabDeudas").classList.toggle("on", view === "deudas");
+    ["tabResumen", "tabMov", "tabCal", "tabEvol", "tabDeudas"].forEach(function (id) {
+      var t = document.getElementById(id);
+      t.setAttribute("aria-selected", t.classList.contains("on") ? "true" : "false");
+    });
     if (view === "resumen") renderResumen();
     else if (view === "evolucion") renderEvolucion();
     else if (view === "calendario") renderCalendario();
     else if (view === "deudas") renderDeudas();
     else renderMovimientos();
+    hacerAccesibles(document.getElementById("content"));
   }
 
   // ---------- Modal ----------
@@ -3480,6 +3605,81 @@ var Importador = (function () {
       setTimeout(function () { var a = document.getElementById("fAmount"); if (a) a.focus(); }, 250);
     }
   }
+
+  // ---------- Accesibilidad ----------
+  // Filas y casillas que se tocan pero no son botones: que se puedan usar con
+  // teclado (Tab + Intro) y que el lector de pantalla diga que son pulsables.
+  function hacerAccesibles(raiz) {
+    if (!raiz) return;
+    Array.prototype.forEach.call(raiz.querySelectorAll(".item[data-id], .item[data-debt-id], .catbar-head, .cal-cell:not(.empty)"), function (el) {
+      if (!el.hasAttribute("role")) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); }
+    });
+    // Etiquetas de los formularios unidas a su campo
+    Array.prototype.forEach.call(raiz.querySelectorAll(".field"), function (f) {
+      var l = f.querySelector("label:not([for])");
+      var c = f.querySelectorAll("input:not([type=checkbox]):not([type=radio]), select, textarea");
+      if (l && c.length === 1 && c[0].id && !l.querySelector("input")) l.htmlFor = c[0].id;
+    });
+  }
+  document.addEventListener("keydown", function (ev) {
+    var el = ev.target;
+    if ((ev.key === "Enter" || ev.key === " ") && el && el.getAttribute && el.getAttribute("role") === "button" && el.tagName !== "BUTTON") {
+      ev.preventDefault();
+      el.click();
+    }
+  });
+
+  // La hoja inferior (modal) se comporta como un diálogo: anuncia su título,
+  // el foco queda dentro (Tab no se escapa al fondo), Escape la cierra y al
+  // cerrarla el foco vuelve a donde estaba.
+  (function () {
+    var modal = document.getElementById("modal");
+    var sheet = document.getElementById("sheet");
+    var fondo = document.querySelector("#app .phone");
+    var focoAntes = null, abierto = false;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    function focables() {
+      return Array.prototype.filter.call(modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+        function (el) { return !el.disabled && el.offsetParent !== null; });
+    }
+    function alCambiar() {
+      var ahora = !modal.classList.contains("hidden");
+      if (ahora) {
+        var t = sheet.querySelector("h2");
+        if (t) { if (!t.id) t.id = "modalTitle"; sheet.setAttribute("aria-labelledby", t.id); }
+        hacerAccesibles(sheet);
+      }
+      if (ahora === abierto) return;
+      abierto = ahora;
+      if (fondo) fondo.inert = ahora;
+      if (ahora) {
+        focoAntes = document.activeElement;
+        setTimeout(function () {
+          if (!modal.contains(document.activeElement)) {
+            var t = sheet.querySelector("h2");
+            if (t) { t.setAttribute("tabindex", "-1"); t.focus(); }
+          }
+        }, 300);
+      } else if (focoAntes && document.contains(focoAntes)) {
+        try { focoAntes.focus(); } catch (e) {}
+      }
+    }
+    new MutationObserver(alCambiar).observe(modal, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(function () { if (abierto) alCambiar(); }).observe(sheet, { childList: true });
+    document.addEventListener("keydown", function (ev) {
+      if (!abierto) return;
+      if (ev.key === "Escape") { ev.preventDefault(); closeModal(); return; }
+      if (ev.key !== "Tab") return;
+      var f = focables();
+      if (!f.length) return;
+      var primero = f[0], ultimo = f[f.length - 1];
+      if (ev.shiftKey && (document.activeElement === primero || !modal.contains(document.activeElement))) { ev.preventDefault(); ultimo.focus(); }
+      else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primero.focus(); }
+    });
+  })();
+  hacerAccesibles(document.getElementById("loginScreen"));
+  hacerAccesibles(document.getElementById("recoveryScreen"));
 
   function closeModal() {
     document.getElementById("modal").classList.add("hidden");
