@@ -3324,6 +3324,7 @@ var Importador = (function () {
 
   function openBienvenida(paso, datos) {
     paso = paso || 1;
+    terminarBienvenida(); // se marca al mostrarse: cerrarla con ✕ o Escape también cuenta
     datos = datos || { ciudad: "", etapaNombre: "", etapaInicio: "", cuentas: "" };
     var sheet = document.getElementById("sheet");
     var puntos = '<div class="wiz-dots" aria-hidden="true">' + [1, 2, 3].map(function (n) {
@@ -3387,7 +3388,6 @@ var Importador = (function () {
   }
 
   function guardarBienvenida(datos) {
-    terminarBienvenida();
     var nuevo = {
       ciudad: datos.ciudad || "",
       etapaNombre: datos.etapaInicio ? (datos.etapaNombre || "") : "",
