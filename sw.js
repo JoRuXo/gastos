@@ -1,4 +1,4 @@
-var CACHE = 'mis-gastos-v24';
+var CACHE = 'mis-gastos-v25';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 // Librería de Supabase (versión fija, ver index.html): se guarda para que la app
 // pueda arrancar sin conexión. Si cambia la versión en index.html, cambiarla aquí.

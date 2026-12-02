@@ -91,7 +91,14 @@ var FAKE = String(function () {
     return {
       from: consulta,
       auth: {
-        onAuthStateChange: function (f) { cb = f; setTimeout(function () { f("SIGNED_IN", { user: { id: "u1", email: "prueba@ejemplo.test" } }); f("TOKEN_REFRESHED", { user: { id: "u1", email: "prueba@ejemplo.test" } }); }, 50); return { data: { subscription: { unsubscribe: function () {} } } }; },
+        onAuthStateChange: function (f) { cb = f;
+          // sessionStorage "__caducada" = "1": sin red y con la sesión caducada (Supabase avisa sin sesión pero la deja guardada)
+          if (sessionStorage.getItem("__caducada") === "1") {
+            localStorage.setItem("sb-gastos-auth", JSON.stringify({ user: { id: "u1", email: "prueba@ejemplo.test" } }));
+            setTimeout(function () { f("INITIAL_SESSION", null); }, 50);
+            return { data: { subscription: { unsubscribe: function () {} } } };
+          }
+          setTimeout(function () { f("SIGNED_IN", { user: { id: "u1", email: "prueba@ejemplo.test" } }); f("TOKEN_REFRESHED", { user: { id: "u1", email: "prueba@ejemplo.test" } }); }, 50); return { data: { subscription: { unsubscribe: function () {} } } }; },
         getSession: function () { return Promise.resolve({ data: { session: { user: { id: "u1" } } } }); },
         signOut: function () { cb && cb("SIGNED_OUT", null); return Promise.resolve({}); },
         signInWithPassword: function () { return Promise.resolve({ data: {}, error: null }); },
