@@ -166,6 +166,22 @@
     igual("transferencia a tu propio nombre = traspaso", I.detectarTraspasos(mvS, ["Perez Lopez Fulano"]), [false, true, false, false]);
     igual("recibo + retrocesión se anulan", I.detectarAnulaciones(mvS), [false, false, true, true]);
 
+    var bbva = ["Fecha Concepto Importe Saldo",
+      "02/11/2026 Mercadona plaza mayor villarreal es -23,40 € 976,60 €", "Fecha valor 02/11/2026 Pago con tarjeta",
+      "03/11/2026 Bizum 15,00 € 991,60 €", "Fecha valor 03/11/2026 Recibido: cena viernes",
+      "03/11/2026 Bizum -8,00 € 983,60 €", "Fecha valor 03/11/2026 ENVIADO: Sin concepto",
+      "04/11/2026 Cafeteria lunaûs lugo lugo es -3,20 € 980,40 €", "Fecha valor 04/11/2026 Pago con tarjeta",
+      "05/11/2026 Pago de adeudo directo sepa -45,00 € 935,40 €", "Fecha valor 05/11/2026 N 2026300000123456 FINANCIERA EJEMPLO S.A.",
+      "06/11/2026 Traspaso a cuenta -100,00 € 835,40 €", "Fecha valor 06/11/2026 Fulana Perez Lopez",
+      "07/11/2026 Spotify p123456789 -10,99 € 824,41 €", "Fecha valor 07/11/2026 Pago con tarjeta",
+      "08/11/2026 Transferencia recibida 50,00 € 874,41 €", "Fecha valor 08/11/2026 De empresa ejemplo sl",
+      "BANCO BILBAO VIZCAYA ARGENTARIA S.A. domiciliada en ejemplo", "1/3"];
+    igual("BBVA PDF: detalle de «Fecha valor» y conceptos limpios", I.movimientosDesdeLineas(bbva).map(function (x) { return [x.date, x.kind, x.amount, x.note]; }),
+      [["2026-11-02", "gasto", 23.4, "Mercadona plaza mayor villarreal"], ["2026-11-03", "ingreso", 15, "Bizum · cena viernes"],
+       ["2026-11-03", "gasto", 8, "Bizum"], ["2026-11-04", "gasto", 3.2, "Cafeteria luna's lugo"],
+       ["2026-11-05", "gasto", 45, "FINANCIERA EJEMPLO S.A."], ["2026-11-06", "gasto", 100, "Traspaso a cuenta"],
+       ["2026-11-07", "gasto", 10.99, "Spotify"], ["2026-11-08", "ingreso", 50, "Empresa ejemplo sl"]]);
+
     document.getElementById("res").innerHTML = ko ? '<span class="ko">' + ko + " fallan</span> · " + ok + " bien" : '<span class="ok">Todo bien: ' + ok + " tests ✓</span>";
     document.title = (ko ? "✗ " : "✓ ") + document.title;
   }).catch(function (e) {
